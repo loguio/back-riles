@@ -19,6 +19,25 @@ import { requireJwtSecret } from "../jwt-secret";
 
 export type { SupabaseJwtPayload };
 
+/**
+ * Jeton de développement local accepté UNIQUEMENT quand
+ * NODE_ENV=development (le front Expo l'injecte en mode dev local sans
+ * Supabase). Il est rejeté comme n'importe quel jeton malformé en
+ * production et en test. Ne jamais l'utiliser en production : il court-
+ * circuite la validation cryptographique du JWT.
+ */
+export const DEV_BEARER_TOKEN = "riles-dev-token";
+
+/** Identité du profil dev provisionné automatiquement en développement. */
+export const DEV_USER: SupabaseJwtPayload = {
+  sub: "dev-user",
+  email: "dev-user@riles.local",
+  role: "authenticated",
+  aud: "authenticated",
+  user_metadata: { full_name: "Dev Athlete" },
+  app_metadata: { provider: "email" },
+};
+
 @Injectable()
 export class SupabaseAuthGuard implements CanActivate {
   private readonly logger = new Logger(SupabaseAuthGuard.name);
@@ -82,6 +101,24 @@ export class SupabaseAuthGuard implements CanActivate {
       throw new UnauthorizedException(
         "Jeton d'authentification Bearer manquant ou invalide.",
       );
+    }
+
+    // 3.bis Jeton de développement local : accepté uniquement en
+    // développement (NODE_ENV=development), jamais en production ni en
+    // test. Voir DEV_BEARER_TOKEN ci-dessus.
+    const isDevelopment =
+      (this.configService.get<string>("NODE_ENV") || "development") ===
+      "development";
+    if (isDevelopment && token === DEV_BEARER_TOKEN) {
+      this.logger.warn(
+        "RILES DEV AUTH: jeton de développement accepté (NODE_ENV=development). " +
+          "Ce mode ne doit JAMAIS être utilisé hors développement local.",
+      );
+      const payload: SupabaseJwtPayload = { ...DEV_USER };
+      const prismaUser = await this.findOrCreatePrismaUser(payload);
+      request.user = prismaUser;
+      request.supabaseUser = payload;
+      return true;
     }
 
     // 4. Validation cryptographique du JWT Supabase

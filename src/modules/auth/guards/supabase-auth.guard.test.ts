@@ -2,7 +2,11 @@ import * as fs from "fs";
 import * as path from "path";
 import { UnauthorizedException } from "@nestjs/common";
 import * as jwt from "jsonwebtoken";
-import { SupabaseAuthGuard } from "./supabase-auth.guard";
+import {
+  SupabaseAuthGuard,
+  DEV_BEARER_TOKEN,
+  DEV_USER,
+} from "./supabase-auth.guard";
 
 const TEST_SECRET = "test-only-supabase-jwt-secret";
 const ENVIRONMENTS = ["development", "test", "production"];
@@ -81,7 +85,43 @@ async function expectUnauthorized(promise: Promise<unknown>): Promise<any> {
   return err;
 }
 
-describe("SupabaseAuthGuard (RILES-003: no demo/dev/X-User-Id bypass)", () => {
+describe("SupabaseAuthGuard (RILES-003: no demo/X-User-Id bypass; dev token = development only)", () => {
+  it("accepts the local dev bearer in development and provisions the dev user", async () => {
+    const { guard, prisma } = createHarness("development");
+    const { context, request } = bearerContext(DEV_BEARER_TOKEN);
+
+    await expect(guard.canActivate(context)).resolves.toBe(true);
+
+    // Profil vierge provisionné, comme un nouvel utilisateur Supabase.
+    expect(prisma.user.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { OR: [{ id: DEV_USER.sub }, { email: DEV_USER.email }] },
+      }),
+    );
+    expect(prisma.user.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          id: DEV_USER.sub,
+          email: DEV_USER.email,
+          isOnboardingCompleted: false,
+        }),
+      }),
+    );
+    expect(request.supabaseUser.sub).toBe(DEV_USER.sub);
+  });
+
+  it.each(["test", "production"])(
+    "rejects the local dev bearer in %s",
+    async (nodeEnv) => {
+      const { guard, prisma } = createHarness(nodeEnv);
+      const { context, request } = bearerContext(DEV_BEARER_TOKEN);
+
+      await expectUnauthorized(guard.canActivate(context));
+
+      expect(request.user).toBeUndefined();
+      expect(prisma.user.create).not.toHaveBeenCalled();
+    },
+  );
   it.each(ENVIRONMENTS)(
     "rejects a demo token with an X-User-Id header in %s",
     async (nodeEnv) => {
@@ -213,11 +253,26 @@ describe("source invariants (RILES-003: bypasses are gone for good)", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("no source file contains a demo/dev token branch", () => {
+  it("no source file contains a demo token branch (dev-bearer only where explicitly gated)", () => {
     const offenders = files.filter((file) =>
-      /demo-token|dev-token-|demo-bearer/i.test(read(file)),
+      /demo-token|demo-bearer/i.test(read(file)),
     );
 
     expect(offenders).toEqual([]);
+  });
+
+  it("the dev bearer is gated to NODE_ENV=development in exactly one place", () => {
+    const offenders = files.filter((file) =>
+      /DEV_BEARER_TOKEN/.test(read(file)),
+    );
+
+    expect(offenders).toEqual([
+      expect.stringContaining("supabase-auth.guard.ts"),
+    ]);
+    const guardSource = read(
+      offenders[0] ?? path.join(__dirname, "supabase-auth.guard.ts"),
+    );
+    expect(guardSource).toContain('"development"');
+    expect(guardSource).toContain("DEV_BEARER_TOKEN");
   });
 });

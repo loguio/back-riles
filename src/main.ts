@@ -54,8 +54,19 @@ async function bootstrap() {
   });
 
   // Global CORS
+  // NB : CORS_ORIGIN="*" doit être passé tel quel (`true` = réfléchir l'origine
+  // de la requête). En tableau (["*"]), le middleware `cors` compare les
+  // entrées littéralement : "*" ne matche jamais une origine réelle et aucun
+  // header Access-Control-Allow-Origin n'est émis → preflight bloqué.
+  const corsOrigin = configService.get<string>("CORS_ORIGIN", "*").trim();
   app.enableCors({
-    origin: configService.get<string>("CORS_ORIGIN", "*").split(","),
+    origin:
+      corsOrigin === "*"
+        ? true
+        : corsOrigin
+            .split(",")
+            .map((origin) => origin.trim())
+            .filter(Boolean),
     methods: "GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS",
     credentials: true,
   });
