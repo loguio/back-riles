@@ -9,6 +9,7 @@ import { Reflector } from "@nestjs/core";
 import { ConfigService } from "@nestjs/config";
 import { SupabaseClient } from "@supabase/supabase-js";
 import * as jwt from "jsonwebtoken";
+import { createPublicKey } from "crypto";
 import { PrismaService } from "../../../prisma/prisma.service";
 import { IS_PUBLIC_KEY } from "../../../common/decorators/public.decorator";
 import { REQUIRE_TOKEN_KEY } from "../../../common/decorators/require-token.decorator";
@@ -121,21 +122,39 @@ export class SupabaseAuthGuard implements CanActivate {
       return true;
     }
 
-    // 4. Validation cryptographique du JWT Supabase
+    // 4. Validation cryptographique du JWT
+    // Les projets Supabase récents signent en ES256 (JWKS), les anciens en
+    // HS256 (secret partagé). On essaie les deux, puis l'API Supabase Auth.
     let payload: SupabaseJwtPayload | null = null;
 
     try {
-      // Méthode A : Décodage et vérification locale avec le secret JWT réel
+      // Méthode A (HS256) : secret JWT partagé (anciens projets Supabase)
       payload = jwt.verify(token, this.jwtSecret, {
         algorithms: ["HS256"],
       }) as SupabaseJwtPayload;
     } catch (localJwtErr: any) {
       this.logger.debug(
-        `Vérification JWT locale (${localJwtErr.message}), tentative via Supabase Auth API...`,
+        `Vérification HS256 (${localJwtErr.message}), tentative JWKS ES256...`,
       );
 
+      // Méthode A2 (ES256) : clé publique JWKS du projet Supabase
+      try {
+        const jwks = await this.fetchJwks();
+        const decoded = jwt.decode(token, { complete: true });
+        const kid = decoded?.header?.kid;
+        const jwk = jwks?.keys?.find((k: any) => k.kid === kid) || jwks?.keys?.[0];
+        if (jwk) {
+          const publicKey = createPublicKey({ key: jwk, format: "jwk" });
+          payload = jwt.verify(token, publicKey, {
+            algorithms: ["ES256"],
+          }) as SupabaseJwtPayload;
+        }
+      } catch (jwksErr: any) {
+        this.logger.debug(`Validation JWKS échouée : ${jwksErr.message}`);
+      }
+
       // Méthode B : Validation en ligne via l'API Supabase Auth
-      if (this.supabaseAdmin) {
+      if (!payload && this.supabaseAdmin) {
         try {
           const { data, error } = await this.supabaseAdmin.auth.getUser(token);
           if (!error && data?.user) {
@@ -159,7 +178,7 @@ export class SupabaseAuthGuard implements CanActivate {
       // inconnu ou falsifié donne un 401, y compris hors production.
       if (!payload) {
         throw new UnauthorizedException(
-          `Validation du jeton Supabase impossible : ${localJwtErr.message}`,
+          `Validation du jeton impossible : ${localJwtErr.message}`,
         );
       }
     }
@@ -178,6 +197,32 @@ export class SupabaseAuthGuard implements CanActivate {
     request.supabaseUser = payload;
 
     return true;
+  }
+
+  /** Récupère (avec cache mémoire 10 min) les clés publiques JWKS du projet. */
+  private jwksCache: { keys: any[]; expiresAt: number } | null = null;
+  private async fetchJwks(): Promise<{ keys: any[] } | null> {
+    if (this.jwksCache && Date.now() < this.jwksCache.expiresAt) {
+      return { keys: this.jwksCache.keys };
+    }
+    const projectRef =
+      this.configService.get<string>("SUPABASE_PROJECT_REF") ||
+      this.configService.get<string>("SUPABASE_URL")?.match(
+        /https:\/\/([^.]+)\.supabase\.co/,
+      )?.[1];
+    const supabaseUrl =
+      this.configService.get<string>("SUPABASE_URL") ||
+      (projectRef ? `https://${projectRef}.supabase.co` : null);
+    if (!supabaseUrl) return null;
+    try {
+      const res = await fetch(`${supabaseUrl}/auth/v1/.well-known/jwks.json`);
+      if (!res.ok) return null;
+      const data = (await res.json()) as { keys: any[] };
+      this.jwksCache = { keys: data.keys, expiresAt: Date.now() + 10 * 60_000 };
+      return data;
+    } catch {
+      return null;
+    }
   }
 
   /**

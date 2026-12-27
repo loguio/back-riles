@@ -291,10 +291,17 @@ export class WebhooksService {
       customRedirectUri ||
       this.configService.get<string>("STRAVA_REDIRECT_URI") ||
       "http://localhost:3000/api/v1/webhooks/strava/oauth/callback";
-    const isLiveConfigured = Boolean(clientId && clientSecret);
+    // Live uniquement si les credentials ont l'air réels : un client_id Strava
+    // est numérique, un secret fait 32+ caractères hexadécimaux. Les valeurs
+    // "dev_…" du .env de dev ne doivent JAMAIS générer une vraie URL Strava
+    // (sinon Strava répond "client_id invalid" sur une page d'erreur brute).
+    const isLiveConfigured =
+      /^\d+$/.test(clientId) &&
+      clientSecret.length >= 32 &&
+      !clientSecret.startsWith("dev_");
 
     const params = new URLSearchParams({
-      client_id: clientId || "riles_strava_demo_client",
+      client_id: clientId,
       redirect_uri: redirectUri,
       response_type: "code",
       approval_prompt: "auto",

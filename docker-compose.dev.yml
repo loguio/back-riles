@@ -1,0 +1,25 @@
+# Dev-only: PostgreSQL local pour brancher le backend en dev.
+# Le backend n'est PAS lancé ici (on le lance en local avec `npm run start:dev`).
+# DATABASE_URL attendu côté back : postgresql://riles_user:riles_password@localhost:5432/riles_db?schema=public
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: riles_postgres_dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: riles_user
+      POSTGRES_PASSWORD: riles_password
+      POSTGRES_DB: riles_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - riles_pgdata_dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U riles_user -d riles_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  riles_pgdata_dev:
