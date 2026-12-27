@@ -276,7 +276,6 @@ export class WebhooksService {
    * Construit l'URL d'autorisation OAuth2 Strava (Scope : lecture des activités sur 6 mois & profil cardio)
    */
   getStravaOAuthAuthorizeUrl(
-    customRedirectUri?: string,
     userId?: string,
   ): {
     authorizeUrl: string;
@@ -288,7 +287,6 @@ export class WebhooksService {
     const clientSecret =
       this.configService.get<string>("STRAVA_CLIENT_SECRET") || "";
     const redirectUri =
-      customRedirectUri ||
       this.configService.get<string>("STRAVA_REDIRECT_URI") ||
       "http://localhost:3000/api/v1/webhooks/strava/oauth/callback";
     // Live uniquement si les credentials ont l'air réels : un client_id Strava

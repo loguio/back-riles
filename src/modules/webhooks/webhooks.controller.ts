@@ -118,13 +118,11 @@ export class WebhooksController {
     summary:
       "Génère l'URL d'autorisation OAuth2 Strava (scope activity:read_all,profile:read_all)",
   })
-  @ApiQuery({ name: "redirectUri", required: false })
   getStravaOAuthUrl(
     @CurrentUserId() userId: string,
-    @Query("redirectUri") redirectUri?: string,
   ) {
     // RILES-007 : le state est émis pour l'utilisateur authentifié appelant.
-    return this.webhooksService.getStravaOAuthAuthorizeUrl(redirectUri, userId);
+    return this.webhooksService.getStravaOAuthAuthorizeUrl(userId);
   }
 
   @Get("strava/oauth/callback")

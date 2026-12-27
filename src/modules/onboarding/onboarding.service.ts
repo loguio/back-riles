@@ -72,8 +72,8 @@ export class OnboardingService {
     private readonly webhooksService: WebhooksService,
   ) {}
 
-  getStravaOAuthUrl(redirectUri?: string, userId?: string) {
-    return this.webhooksService.getStravaOAuthAuthorizeUrl(redirectUri, userId);
+  getStravaOAuthUrl(userId?: string) {
+    return this.webhooksService.getStravaOAuthAuthorizeUrl(userId);
   }
 
   async syncStravaSixMonths(

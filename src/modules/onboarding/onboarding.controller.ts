@@ -53,10 +53,9 @@ export class OnboardingController {
   })
   getStravaOAuthUrl(
     @CurrentUserId() userId: string,
-    @Query("redirectUri") redirectUri?: string,
   ) {
     // RILES-007 : state OAuth lié à l'utilisateur authentifié appelant.
-    return this.onboardingService.getStravaOAuthUrl(redirectUri, userId);
+    return this.onboardingService.getStravaOAuthUrl(userId);
   }
 
   @Post("strava/sync-six-months")
