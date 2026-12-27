@@ -113,6 +113,7 @@ export interface PlanCalendarSlot {
 export interface GeneratedPlanWorkout extends PlanCalendarSlot {
   timeLabel: string;
   isRestDay: boolean;
+  sportType?: string;
   category: string;
   title: string;
   duration: string;

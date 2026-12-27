@@ -10,6 +10,11 @@ import {
 import { Type } from "class-transformer";
 
 export class CoachContextDto {
+  @ApiPropertyOptional({ example: "onboarding" })
+  @IsOptional()
+  @IsString()
+  from?: string;
+
   @ApiPropertyOptional({ example: "Sortie Seuil & Allure Cible" })
   @IsOptional()
   @IsString()
@@ -56,10 +61,27 @@ export interface CoachActionProposalDto {
 export class SuggestedActionDto {
   @ApiProperty({
     example: "reduce_intensity",
-    enum: ["adjust_workout", "reschedule", "reduce_intensity", "add_life_rule"],
+    enum: [
+      "adjust_workout",
+      "reschedule",
+      "reduce_intensity",
+      "add_life_rule",
+      "recalculate_week",
+    ],
   })
-  @IsIn(["adjust_workout", "reschedule", "reduce_intensity", "add_life_rule"])
-  type: "adjust_workout" | "reschedule" | "reduce_intensity" | "add_life_rule";
+  @IsIn([
+    "adjust_workout",
+    "reschedule",
+    "reduce_intensity",
+    "add_life_rule",
+    "recalculate_week",
+  ])
+  type:
+    | "adjust_workout"
+    | "reschedule"
+    | "reduce_intensity"
+    | "add_life_rule"
+    | "recalculate_week";
 
   @ApiProperty({ example: "Appliquer : Alléger la séance à 35 min" })
   label: string;

@@ -550,6 +550,7 @@ Réponds UNIQUEMENT avec un objet JSON valide :
     {
       "dateKey": "YYYY-MM-DD",
       "isRestDay": boolean,
+      "sportType": "running | cycling | swimming",
       "category": "ENDURANCE FONDAMENTALE | SÉANCE QUALITATIVE | SORTIE LONGUE | RENFORCEMENT & MOBILITÉ | RÉCUPÉRATION PASSIVE",
       "title": "string",
       "duration": "string",
@@ -899,7 +900,13 @@ Réponds UNIQUEMENT avec un objet JSON valide :
   public replayBanisterDaily(
     days: number[],
     options: { sleepScore?: number; hrvStatus?: string } = {},
-  ): { atlFatigue: number; ctlFitness: number; tsbForm: number; readinessScore: number; steps: number } {
+  ): {
+    atlFatigue: number;
+    ctlFitness: number;
+    tsbForm: number;
+    readinessScore: number;
+    steps: number;
+  } {
     return replayBanisterDaily(days, options);
   }
 
@@ -950,6 +957,224 @@ Réponds UNIQUEMENT avec un objet JSON valide :
     return getLockedDayNamesFromRules(lifeRules);
   }
 
+  // ============================================================================
+  // 4bis. ONBOARDING : DISCUSSION & MODIFICATION DU PLAN GLOBAL AVANT VALIDATION
+  // ============================================================================
+
+  /**
+   * Utilisé lorsque l'utilisateur discute avec le coach depuis l'écran de
+   * validation de l'Onboarding (from === "onboarding").
+   * Toutes les sorties du modèle sont validées/bornées avant retour.
+   */
+  async generateOnboardingPlanChatReply(input: {
+    userPrompt: string;
+    userProfile: {
+      mainGoal?: string;
+      activeGoalTitle?: string;
+      activeGoalTarget?: string;
+      activeGoalRaceDate?: string;
+      activeGoalWeeksRemaining?: number;
+      selectedSports?: string[];
+    };
+    sixMonthsStravaSummary?: any;
+    calculatedPaces: TargetPacesDto;
+    lifeRules: Array<{ title: string; description: string; icon?: string }>;
+    generatedPlan?: any;
+  }): Promise<{
+    replyText: string;
+    reformulatedIntent: string;
+    shouldRegeneratePlan: boolean;
+    planAdjustmentDirective?: string;
+    newOrUpdatedRules?: Array<{
+      title: string;
+      description: string;
+      icon: string;
+    }>;
+    updatedGoalTarget?: string;
+    updatedWeeksRemaining?: number;
+    updatedSports?: string[];
+    modelUsed: string;
+  }> {
+    const {
+      userPrompt,
+      userProfile,
+      sixMonthsStravaSummary,
+      calculatedPaces,
+      lifeRules,
+      generatedPlan,
+    } = input;
+
+    const allowedIcons = new Set([
+      "calendar-lock",
+      "clock-outline",
+      "bullseye-arrow",
+      "sleep",
+    ]);
+    const allowedSports = new Set(["running", "cycling", "swimming"]);
+
+    if (this.canCallExternalLlm()) {
+      try {
+        const s6 = sixMonthsStravaSummary;
+        const hrMaxLabel = s6?.maxHeartRateObserved
+          ? `${s6.maxHeartRateObserved} bpm`
+          : "non renseignée";
+        const stravaCleanText = s6
+          ? `${s6.totalActivities || 0} séances sur 6 mois (${s6.activeWeeks || 0} sem. actives), ${s6.totalDistanceKm || 0} km cumulés, moy. 6 mois = ${s6.averageWeeklyKm || 0} km/sem, moy. 4 dernières sem. = ${s6.recent4WeeksAvgKm || 0} km/sem, sortie longue max = ${s6.longestRunKm || 0} km, FC max observée = ${hrMaxLabel}`
+          : "Aucun historique Strava synchronisé";
+
+        const rulesCleanText =
+          Array.isArray(lifeRules) && lifeRules.length > 0
+            ? lifeRules
+                .map((r, i) => `  ${i + 1}. [${r.title}] : ${r.description}`)
+                .join("\n")
+            : "  - Aucune contrainte enregistrée";
+
+        const currentDraftSummary = generatedPlan
+          ? `\n- Brouillon actuel affiché à l'écran : ${generatedPlan.weeksGenerated || 16} semaines, ${generatedPlan.totalPlannedSessions || 0} séances prévues (${(generatedPlan.phases || []).map((p: any) => `${p.name}: ~${p.avgKm}km/sem, ${p.sessionsPerWeek}s/sem`).join(" | ")})`
+          : "";
+
+        const systemPrompt = `Tu es le Directeur de la Performance et Architecte du Plan d'Entraînement de Riles.
+NOUS SOMMES DANS LE PARCOURS D'ONBOARDING (AVANT LA VALIDATION FINALE DU PLAN).
+L'athlète est sur l'écran de présentation de son plan d'onboarding et a cliqué sur « Ajuster avec le coach » pour affiner ou modifier la création de son plan.
+
+TON RÔLE DANS CE CONTEXTE D'ONBOARDING :
+1. Si l'athlète demande la moindre modification sur son plan (ex: « je veux courir 4 fois par semaine au lieu de 3 », « je ne peux courir qu'un jeudi sur deux », « mets ma sortie longue le dimanche », « ajoute du vélo », « augmente/baisse le volume », « change mon objectif chrono ») :
+   - Passe "shouldRegeneratePlan" à true.
+   - Rédige dans "planAdjustmentDirective" une consigne précise et complète qui sera transmise au générateur du plan multi-semaines pour recréer le plan selon sa demande.
+   - Si sa demande implique une contrainte d'emploi du temps ou une préférence durable, ajoute-la ou mets-la à jour dans "newOrUpdatedRules" avec toute sa nuance exacte.
+2. Si l'athlète pose simplement une question pour comprendre son plan sans demander de modification, réponds avec pédagogie et laisse "shouldRegeneratePlan" à false.
+
+CONTEXTE D'ONBOARDING DE L'ATHLÈTE :
+- Demande initiale (texte brut) : "${userProfile.mainGoal || ""}"
+- Objectif : ${userProfile.activeGoalTitle || "Course"} • Cible : ${userProfile.activeGoalTarget || ""} • Échéance : ${userProfile.activeGoalRaceDate || ""} (${userProfile.activeGoalWeeksRemaining || 16} semaines)
+- Sports sélectionnés : ${(userProfile.selectedSports || ["running"]).join(", ")}
+- Synthèse Strava 6 derniers mois : ${stravaCleanText}
+- Allures physiologiques calibrées : Z2=${calculatedPaces.easyPaceZ2} | Z3=${calculatedPaces.marathonPaceZ3} | Z4=${calculatedPaces.thresholdPaceZ4} | Z5=${calculatedPaces.intervalPaceZ5}
+- Règles & impératifs enregistrés :
+${rulesCleanText}${currentDraftSummary}
+
+Réponds UNIQUEMENT avec un objet JSON strictement valide :
+{
+  "replyText": "string",
+  "reformulatedIntent": "string",
+  "shouldRegeneratePlan": boolean,
+  "planAdjustmentDirective": "string | null",
+  "newOrUpdatedRules": [
+    {
+      "title": "string",
+      "description": "string",
+      "icon": "calendar-lock | clock-outline | bullseye-arrow | sleep"
+    }
+  ],
+  "updatedGoalTarget": "string | null",
+  "updatedWeeksRemaining": number | null,
+  "updatedSports": ["running", "cycling", "swimming"] | null
+}`;
+
+        const parsed = await this.callOpenAiCompatibleJson<{
+          replyText?: unknown;
+          reformulatedIntent?: unknown;
+          shouldRegeneratePlan?: unknown;
+          planAdjustmentDirective?: unknown;
+          newOrUpdatedRules?: unknown;
+          updatedGoalTarget?: unknown;
+          updatedWeeksRemaining?: unknown;
+          updatedSports?: unknown;
+        }>(this.proModel, systemPrompt, userPrompt, 25000);
+
+        if (
+          parsed &&
+          typeof parsed.replyText === "string" &&
+          parsed.replyText.trim().length > 0
+        ) {
+          const validRules = Array.isArray(parsed.newOrUpdatedRules)
+            ? parsed.newOrUpdatedRules
+                .filter(
+                  (r: any) =>
+                    r &&
+                    typeof r.title === "string" &&
+                    r.title.trim().length > 0 &&
+                    typeof r.description === "string" &&
+                    r.description.trim().length > 0,
+                )
+                .slice(0, 10)
+                .map((r: any) => ({
+                  title: r.title.trim().slice(0, 200),
+                  description: r.description.trim().slice(0, 2000),
+                  icon:
+                    typeof r.icon === "string" && allowedIcons.has(r.icon)
+                      ? r.icon
+                      : "calendar-lock",
+                }))
+            : undefined;
+
+          const validWeeks =
+            typeof parsed.updatedWeeksRemaining === "number" &&
+            Number.isFinite(parsed.updatedWeeksRemaining) &&
+            parsed.updatedWeeksRemaining >= 1 &&
+            parsed.updatedWeeksRemaining <= 52
+              ? Math.round(parsed.updatedWeeksRemaining)
+              : undefined;
+
+          const validSports = Array.isArray(parsed.updatedSports)
+            ? parsed.updatedSports
+                .filter(
+                  (s: unknown): s is string =>
+                    typeof s === "string" && allowedSports.has(s.toLowerCase()),
+                )
+                .map((s) => s.toLowerCase())
+            : undefined;
+
+          return {
+            replyText: parsed.replyText.trim().slice(0, 8000),
+            reformulatedIntent:
+              typeof parsed.reformulatedIntent === "string" &&
+              parsed.reformulatedIntent.trim().length > 0
+                ? parsed.reformulatedIntent.trim().slice(0, 500)
+                : "Ajustement du plan d'onboarding",
+            shouldRegeneratePlan: Boolean(parsed.shouldRegeneratePlan),
+            planAdjustmentDirective:
+              typeof parsed.planAdjustmentDirective === "string" &&
+              parsed.planAdjustmentDirective.trim().length > 0
+                ? parsed.planAdjustmentDirective.trim().slice(0, 2000)
+                : undefined,
+            newOrUpdatedRules:
+              validRules && validRules.length > 0 ? validRules : undefined,
+            updatedGoalTarget:
+              typeof parsed.updatedGoalTarget === "string" &&
+              parsed.updatedGoalTarget.trim().length > 0
+                ? parsed.updatedGoalTarget.trim().slice(0, 200)
+                : undefined,
+            updatedWeeksRemaining: validWeeks,
+            updatedSports:
+              validSports && validSports.length > 0 ? validSports : undefined,
+            modelUsed: this.proModel,
+          };
+        }
+      } catch (err: any) {
+        this.logger.warn(
+          `Erreur generateOnboardingPlanChatReply (${err?.message})`,
+        );
+      }
+    }
+
+    return {
+      replyText:
+        "J'ai bien noté ton ajustement pour ton plan de préparation ! Je mets à jour l'ensemble de tes semaines en tenant compte de ta demande.",
+      reformulatedIntent: "Ajustement global du plan d'onboarding",
+      shouldRegeneratePlan: true,
+      planAdjustmentDirective: userPrompt.trim().slice(0, 2000),
+      newOrUpdatedRules: [
+        {
+          title: "Préférence de planification",
+          description: userPrompt.trim().slice(0, 2000),
+          icon: "calendar-lock",
+        },
+      ],
+      modelUsed: "onboarding-fallback",
+    };
+  }
+
   /**
    * Génère un plan d'entraînement multi-semaines complet via le meilleur modèle (LLM_PRO_MODEL)
    * en lui fournissant TOUT le contexte de l'athlète, ses 6 derniers mois de données Strava,
@@ -963,9 +1188,23 @@ Réponds UNIQUEMENT avec un objet JSON valide :
     const lockedDays = this.getLockedDayNamesFromRules(input.lifeRules || []);
     const paces = input.calculatedPaces;
     const strava6m = input.sixMonthsStravaSummary;
+    const coachAdjustmentDirective: string | undefined =
+      typeof input.coachAdjustmentDirective === "string" &&
+      input.coachAdjustmentDirective.trim().length > 0
+        ? input.coachAdjustmentDirective.trim()
+        : undefined;
+    const selectedSports: string[] = Array.isArray(
+      input.userProfile?.selectedSports,
+    )
+      ? input.userProfile.selectedSports
+      : ["running"];
+    const sportsList = selectedSports.join(", ");
 
     if (this.canCallExternalLlm()) {
       try {
+        const directiveSection = coachAdjustmentDirective
+          ? `\n- DIRECTIVE PRIORITAIRE DEMANDÉE PAR L'ATHLÈTE AU COACH PENDANT L'ONBOARDING : "${coachAdjustmentDirective}" (Applique impérativement cette demande sur toutes les semaines du plan !)`
+          : "";
         const systemPrompt = `Tu es le Directeur de la Performance et Coach IA de Riles.
 Ta mission est de générer un plan d'entraînement multi-semaines COMPLET, individualisé et périodisé pour l'athlète, directement insérable dans notre base de données PostgreSQL.
 
@@ -974,6 +1213,7 @@ RÈGLES ABSOLUES DE CONSTRUCTION DU PLAN :
    - Jours bloqués par l'athlète : ${Array.from(lockedDays).join(", ") || "Aucun jour fixe bloqué"}.
    - Sur chaque jour bloqué par une LifeRule de l'athlète, tu DOIS impérativement mettre "isRestDay": true, "category": "RÉCUPÉRATION PASSIVE", "title": "Jour de repos (Contrainte respectée)", "duration": "—", "distance": "0 km".
    - ATTENTION ABSOLUE : Si AUCUN jour n'est bloqué par une LifeRule de l'athlète, NE BLOQUE AUCUN JOUR ARBITRAIREMENT ! Chaque coureur a un planning personnel différent. Ne présume jamais que le jeudi ou les week-ends sont des jours de repos obligatoires. Répartis 3 à 4 séances par semaine de manière équilibrée et personnalisée (ex: Mardi qualité/seuil, Jeudi endurance/spécifique, Samedi ou Dimanche sortie longue), en alternant intelligemment travail et récupération.
+   - Si l'athlète a choisi plusieurs sports (${sportsList}) ou demande du vélo/natation/renforcement, intègre intelligemment du cross-training pertinent ("sportType": "running" | "cycling" | "swimming").${directiveSection}
 2. RESPECT DES ALLURES PHYSIOLOGIQUES RÉELLES (ISSUES DES 6 DERNIERS MOIS STRAVA & FC) :
    - Endurance fondamentale (Zone 2) : ${paces.easyPaceZ2} (132–148 bpm)
    - Allure Marathon / Tempo (Zone 3) : ${paces.marathonPaceZ3} (150–160 bpm)
@@ -1017,6 +1257,7 @@ Réponds UNIQUEMENT avec un objet JSON strictement valide au format suivant :
       "fullDateLabel": "string",
       "timeLabel": "18:30 | 09:00 | Jour de repos",
       "isRestDay": boolean,
+      "sportType": "running | cycling | swimming",
       "category": "ENDURANCE FONDAMENTALE | SÉANCE QUALITATIVE | SORTIE LONGUE | RENFORCEMENT & MOBILITÉ | RÉCUPÉRATION PASSIVE",
       "title": "string (titre précis de la séance)",
       "duration": "string (ex: 45 min, 1h15, —)",
@@ -1293,12 +1534,15 @@ Réponds UNIQUEMENT avec un objet JSON strictement valide au format suivant :
         lowerText.includes("trop léger") ||
         lowerText.includes("trop court");
 
-      const { workouts: recalculated, rampClamped, effectiveIncreasePct } =
-        this.buildRecalculatedWeekForVolume(
-          athleteContext,
-          isIncrease ? "increase" : "decrease",
-          paces,
-        );
+      const {
+        workouts: recalculated,
+        rampClamped,
+        effectiveIncreasePct,
+      } = this.buildRecalculatedWeekForVolume(
+        athleteContext,
+        isIncrease ? "increase" : "decrease",
+        paces,
+      );
 
       const replyText = isIncrease
         ? rampClamped
@@ -1404,7 +1648,9 @@ Réponds UNIQUEMENT avec un objet JSON strictement valide au format suivant :
     // +15 % sur la semaine, mais le volume final ne peut jamais dépasser
     // +10 % au-dessus de la moyenne des 4 dernières semaines.
     const parseKm = (distance?: string): number => {
-      const m = distance ? distance.replace(",", ".").match(/(\d+(\.\d+)?)/) : null;
+      const m = distance
+        ? distance.replace(",", ".").match(/(\d+(\.\d+)?)/)
+        : null;
       const km = m ? parseFloat(m[1]) : NaN;
       return isNaN(km) ? 0 : km;
     };

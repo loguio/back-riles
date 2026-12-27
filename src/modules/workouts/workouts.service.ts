@@ -440,7 +440,9 @@ export class WorkoutsService {
    */
   async generateAndSaveMultiWeekPlan(
     userId: string,
-    dto: GenerateMultiWeekPlanRequestDto,
+    dto: GenerateMultiWeekPlanRequestDto & {
+      coachAdjustmentDirective?: string;
+    },
   ): Promise<GenerateMultiWeekPlanResponseDto> {
     const now = new Date();
     const startWeek = dto.startWeekNumber ?? this.getIsoWeekNumber(now);
@@ -600,6 +602,7 @@ export class WorkoutsService {
         actualMaxHeartRate: w.actualMaxHeartRate ?? undefined,
       })),
       calendarSlots: calendarDays,
+      coachAdjustmentDirective: dto.coachAdjustmentDirective,
     });
 
     // Sauvegarde automatique en base PostgreSQL sans écraser les séances déjà réalisées (DONE)
@@ -647,6 +650,7 @@ export class WorkoutsService {
             timeLabel: item.timeLabel,
             status,
             isRestDay: item.isRestDay,
+            sportType: item.sportType || "running",
             category: item.category,
             title: item.title,
             duration: item.duration,
@@ -673,6 +677,7 @@ export class WorkoutsService {
             timeLabel: item.timeLabel,
             status,
             isRestDay: item.isRestDay,
+            sportType: item.sportType || "running",
             category: item.category,
             title: item.title,
             duration: item.duration,
@@ -711,6 +716,62 @@ export class WorkoutsService {
       }
     });
 
+    // Synchronise aussi le résumé structuré generatedPlan dans stravaToken.metadata pour l'écran review d'onboarding
+    if (stravaToken && typeof this.prisma.syncToken?.update === "function") {
+      const roadmapSnapshot = await this.getPlanRoadmap(userId).catch(
+        () => null,
+      );
+      if (roadmapSnapshot) {
+        const updatedPlanMeta = {
+          startWeekNumber: startWeek,
+          year,
+          weeksGenerated: roadmapSnapshot.goal?.totalWeeks || weeksToGenerate,
+          targetRaceDate:
+            user?.activeGoalRaceDate ||
+            roadmapSnapshot.goal?.raceDate ||
+            `Dans ${weeksToGenerate} semaines`,
+          totalPlannedSessions:
+            roadmapSnapshot.summaryStats?.totalPlannedSessions || 0,
+          modelUsed: llmPlan.modelUsed,
+          summary: llmPlan.planSummary,
+          phases: (roadmapSnapshot.phases || []).map((p: any) => ({
+            name: p.name,
+            weeksRangeLabel: p.weeksRangeLabel,
+            focus: p.focus,
+            weekType: p.weekType,
+            avgKm: p.avgKm,
+            sessionsPerWeek: p.sessionsPerWeek,
+          })),
+          weeklyBreakdown: (roadmapSnapshot.weeklyBreakdown || []).map(
+            (w: any) => ({
+              weekNumber: w.weekNumber,
+              relativeWeek: w.relativeWeek,
+              phaseName: w.phaseName,
+              weekType: w.weekType,
+              estimatedKm: w.plannedKm,
+              plannedRunningSessions: w.plannedSessionsCount,
+              restDays: w.restDaysCount,
+              keySessions: (w.sessions || [])
+                .filter((s: any) => !s.isRestDay)
+                .map((s: any) => `${s.dayName} : ${s.title} (${s.distance})`),
+            }),
+          ),
+          updatedAt: new Date().toISOString(),
+        };
+
+        await this.prisma.syncToken.update({
+          where: { id: stravaToken.id },
+          data: {
+            metadata: {
+              ...stravaMeta,
+              generatedPlanSummary: llmPlan.planSummary,
+              generatedPlan: updatedPlanMeta,
+            } as any,
+          },
+        });
+      }
+    }
+
     this.dataLakeService.logTrainingInteraction({
       userId,
       interactionType: "workout_adaptation",
@@ -721,6 +782,7 @@ export class WorkoutsService {
         modelUsed: llmPlan.modelUsed,
         planSummary: llmPlan.planSummary,
         workoutsCount: llmPlan.workouts.length,
+        coachAdjustmentDirective: dto.coachAdjustmentDirective,
       },
       athleteContext: {
         calculatedPaces,

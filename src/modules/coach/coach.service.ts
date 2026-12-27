@@ -3,10 +3,12 @@ import {
   Logger,
   NotFoundException,
   BadRequestException,
+  Optional,
 } from "@nestjs/common";
 import { PrismaService } from "../../prisma/prisma.service";
 import { DataLakeService } from "../datalake/datalake.service";
 import { LlmService } from "../llm/llm.service";
+import { WorkoutsService } from "../workouts/workouts.service";
 import {
   SendChatMessageDto,
   ChatResponseDto,
@@ -54,9 +56,9 @@ function buildWorkoutSnapshot(workout: {
   };
 }
 
-type WorkoutSnapshot = NonNullable<
-  ReturnType<typeof buildWorkoutSnapshot>
-> & { status: string | null };
+type WorkoutSnapshot = NonNullable<ReturnType<typeof buildWorkoutSnapshot>> & {
+  status: string | null;
+};
 
 /**
  * RILES-019 — Données Prisma prêtes à appliquer pour une modification de
@@ -97,7 +99,7 @@ function buildWorkoutUpdateData(
     aiAdjustmentNote:
       item.aiAdjustmentNote !== undefined
         ? item.aiAdjustmentNote
-        : before?.aiAdjustmentNote ?? undefined,
+        : (before?.aiAdjustmentNote ?? undefined),
     tags: item.tags || before?.tags || undefined,
   };
 }
@@ -130,6 +132,7 @@ export class CoachService {
     private readonly prisma: PrismaService,
     private readonly dataLakeService: DataLakeService,
     private readonly llmService: LlmService,
+    @Optional() private readonly workoutsService?: WorkoutsService,
   ) {}
 
   private readonly defaultWelcomeText =
@@ -517,6 +520,179 @@ export class CoachService {
           : undefined,
     };
 
+    // =========================================================================
+    // CAS 1 : CONTEXTE ONBOARDING (AJUSTEMENT DU PLAN GLOBAL AVANT VALIDATION)
+    // =========================================================================
+    if (dto.context?.from === "onboarding") {
+      const stravaMeta = (stravaToken?.metadata as any) || {};
+      const generatedPlan = stravaMeta.generatedPlan;
+      const calculatedPaces = this.llmService.computePacesFromRecentPerformance(
+        athleteContext.trainingContext,
+      );
+
+      const onboardingReply =
+        await this.llmService.generateOnboardingPlanChatReply({
+          userPrompt: dto.text,
+          userProfile: {
+            mainGoal: user?.mainGoal || undefined,
+            activeGoalTitle: user?.activeGoalTitle || user?.mainGoal || "",
+            activeGoalTarget: user?.activeGoalTarget || "",
+            activeGoalRaceDate: user?.activeGoalRaceDate || "",
+            activeGoalWeeksRemaining:
+              user?.activeGoalWeeksRemaining ??
+              generatedPlan?.weeksGenerated ??
+              16,
+            selectedSports: user?.selectedSports || ["running"],
+          },
+          sixMonthsStravaSummary: sixMonthsSummary,
+          calculatedPaces,
+          lifeRules: athleteContext.rules,
+          generatedPlan,
+        });
+
+      // Sauvegarde des nouvelles règles ou préférences extraites pendant l'onboarding
+      if (
+        onboardingReply.newOrUpdatedRules &&
+        onboardingReply.newOrUpdatedRules.length > 0 &&
+        user
+      ) {
+        const existingRules = await this.prisma.lifeRule.findMany({
+          where: { userId },
+        });
+        for (const r of onboardingReply.newOrUpdatedRules) {
+          const cleanTitle = (r.title || "").trim().toLowerCase();
+          const cleanDesc = (r.description || "").trim().toLowerCase();
+          const duplicate = existingRules.find(
+            (ex) =>
+              ex.title.trim().toLowerCase() === cleanTitle ||
+              ex.description.trim().toLowerCase() === cleanDesc,
+          );
+          if (duplicate) {
+            await this.prisma.lifeRule.update({
+              where: { id: duplicate.id },
+              data: {
+                title: r.title.trim(),
+                description: r.description.trim(),
+                icon: r.icon || duplicate.icon,
+              },
+            });
+          } else if (cleanTitle.length > 0) {
+            await this.prisma.lifeRule.create({
+              data: {
+                userId,
+                title: r.title.trim(),
+                description: r.description.trim(),
+                icon: r.icon || "calendar-lock",
+              },
+            });
+          }
+        }
+      }
+
+      // Mise à jour éventuelle des paramètres d'objectif
+      if (
+        user &&
+        (onboardingReply.updatedGoalTarget ||
+          onboardingReply.updatedWeeksRemaining ||
+          onboardingReply.updatedSports)
+      ) {
+        await this.prisma.user.update({
+          where: { id: userId },
+          data: {
+            ...(onboardingReply.updatedGoalTarget
+              ? { activeGoalTarget: onboardingReply.updatedGoalTarget }
+              : {}),
+            ...(onboardingReply.updatedWeeksRemaining
+              ? {
+                  activeGoalWeeksRemaining:
+                    onboardingReply.updatedWeeksRemaining,
+                }
+              : {}),
+            ...(onboardingReply.updatedSports
+              ? { selectedSports: onboardingReply.updatedSports }
+              : {}),
+          },
+        });
+      }
+
+      // Si l'utilisateur demande une modification du plan d'onboarding, recalcul global avec la directive de l'IA
+      let planRegenerated = false;
+      if (onboardingReply.shouldRegeneratePlan && this.workoutsService) {
+        const weeksToGen =
+          onboardingReply.updatedWeeksRemaining ||
+          generatedPlan?.weeksGenerated ||
+          user?.activeGoalWeeksRemaining ||
+          16;
+        const startW =
+          generatedPlan?.startWeekNumber ||
+          this.workoutsService.getIsoWeekNumber(today);
+        const startY = generatedPlan?.year || today.getFullYear();
+
+        await this.workoutsService.generateAndSaveMultiWeekPlan(userId, {
+          startWeekNumber: startW,
+          year: startY,
+          weeksToGenerate: weeksToGen,
+          coachAdjustmentDirective:
+            onboardingReply.planAdjustmentDirective || dto.text,
+        });
+        planRegenerated = true;
+      }
+
+      const onboardingSuggestedAction: SuggestedActionDto | undefined =
+        planRegenerated
+          ? {
+              type: "recalculate_week",
+              label:
+                "Plan d'onboarding mis à jour : toutes tes semaines ont été réajustées",
+              applied: true,
+              details: "onboarding_plan_updated",
+            }
+          : undefined;
+
+      const coachMsgRecord = await this.prisma.chatMessage.create({
+        data: {
+          userId,
+          sender: "coach",
+          text: onboardingReply.replyText,
+          timestamp: timeStr,
+          suggestedAction: onboardingSuggestedAction
+            ? (onboardingSuggestedAction as any)
+            : undefined,
+        },
+      });
+
+      this.dataLakeService.logTrainingInteraction({
+        userId,
+        interactionType: "coach_chat",
+        interaction: {
+          type: "onboarding_plan_chat",
+          userPrompt: dto.text,
+          reformulatedIntent: onboardingReply.reformulatedIntent,
+          aiResponse: onboardingReply.replyText,
+          shouldRegeneratePlan: planRegenerated,
+          planAdjustmentDirective: onboardingReply.planAdjustmentDirective,
+          modelUsed: onboardingReply.modelUsed,
+        },
+        athleteContext,
+      });
+
+      return {
+        userMsg: {
+          id: userMsgRecord.id,
+          sender: "user",
+          text: userMsgRecord.text,
+          timestamp: userMsgRecord.timestamp,
+        },
+        coachReply: {
+          id: coachMsgRecord.id,
+          sender: "coach",
+          text: coachMsgRecord.text,
+          timestamp: coachMsgRecord.timestamp,
+          suggestedAction: onboardingSuggestedAction,
+        },
+      };
+    }
+
     // 3. Génération de la réponse via LlmService (Garde-fous + LLM Multi-Provider / Fallback Hybride)
     // RILES-028 — le fil récent (derniers 12 messages, chronologique) part
     // dans le prompt : le coach garde le contexte d'un échange en cours.
@@ -526,8 +702,7 @@ export class CoachService {
       .filter((m) => !this.isLegacyPlanRecap(m))
       .map((m) => ({
         role: (m.sender === "user" ? "user" : "assistant") as
-          | "user"
-          | "assistant",
+          "user" | "assistant",
         text: m.text,
       }));
 
@@ -890,7 +1065,9 @@ export class CoachService {
           if (!item.before) continue;
           await tx.workout.updateMany({
             where: { userId, dateKey: item.dateKey },
-            data: buildWorkoutUndoData(item.before as unknown as WorkoutSnapshot),
+            data: buildWorkoutUndoData(
+              item.before as unknown as WorkoutSnapshot,
+            ),
           });
         }
       });

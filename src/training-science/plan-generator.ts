@@ -221,10 +221,16 @@ export function normalizeGeneratedWorkout(
     category.includes("SEUIL") ||
     category.includes("SPÉCIFIQUE");
 
+  const allowedSports = new Set(["running", "cycling", "swimming"]);
+  const rawSport =
+    typeof raw?.sportType === "string" ? raw.sportType.toLowerCase() : "";
+  const explicitSport = allowedSports.has(rawSport) ? rawSport : undefined;
+
   return {
     ...slot,
     timeLabel: raw?.timeLabel || "18:30",
     isRestDay: false,
+    ...(explicitSport ? { sportType: explicitSport } : {}),
     category,
     title: raw?.title || "Footing Endurance Fondamentale",
     duration: raw?.duration || "45 min",
