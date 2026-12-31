@@ -2598,23 +2598,23 @@
         "duration": "45 min",
         "distance": "8,0 km",
         "targetPace": "3:43/km",
-        "targetZoneLabel": "Zone 3–4",
-        "targetZoneBpm": "160–172 bpm",
+        "targetZoneLabel": "Zone 4",
+        "targetZoneBpm": "163–173 bpm",
         "targetZoneSegments": [
           {
             "color": "#93C5FD",
-            "flex": 1.2
+            "flex": 0.8
           },
           {
             "color": "#FBBF24",
-            "flex": 2
+            "flex": 1.5
           },
           {
             "color": "#FC4C02",
-            "flex": 2
+            "flex": 2.5
           }
         ],
-        "pinPositionPercent": 68,
+        "pinPositionPercent": 72,
         "effortBlocks": [
           {
             "title": "Échauffement",
@@ -2624,15 +2624,15 @@
           },
           {
             "title": "Bloc Seuil",
-            "durationLabel": "25 min",
+            "durationLabel": "28 min",
             "type": "threshold",
-            "flexRatio": 2
+            "flexRatio": 2.4
           },
           {
             "title": "Retour au calme",
-            "durationLabel": "5 min",
+            "durationLabel": "10 min",
             "type": "cooldown",
-            "flexRatio": 1
+            "flexRatio": 0.7
           }
         ],
         "tags": [
@@ -2704,23 +2704,23 @@
         "duration": "45 min",
         "distance": "8,0 km",
         "targetPace": "3:43/km",
-        "targetZoneLabel": "Zone 3–4",
-        "targetZoneBpm": "160–172 bpm",
+        "targetZoneLabel": "Zone 4",
+        "targetZoneBpm": "163–173 bpm",
         "targetZoneSegments": [
           {
             "color": "#93C5FD",
-            "flex": 1.2
+            "flex": 0.8
           },
           {
             "color": "#FBBF24",
-            "flex": 2
+            "flex": 1.5
           },
           {
             "color": "#FC4C02",
-            "flex": 2
+            "flex": 2.5
           }
         ],
-        "pinPositionPercent": 68,
+        "pinPositionPercent": 72,
         "effortBlocks": [
           {
             "title": "Échauffement",
@@ -2729,16 +2729,16 @@
             "flexRatio": 1
           },
           {
-            "title": "Bloc Seuil",
-            "durationLabel": "25 min",
+            "title": "Bloc Spécifique",
+            "durationLabel": "28 min",
             "type": "threshold",
-            "flexRatio": 2
+            "flexRatio": 2.4
           },
           {
             "title": "Retour au calme",
-            "durationLabel": "5 min",
+            "durationLabel": "10 min",
             "type": "cooldown",
-            "flexRatio": 1
+            "flexRatio": 0.7
           }
         ],
         "tags": [
@@ -2828,21 +2828,9 @@
             "pinPositionPercent": 25,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
-                "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
+                "title": "Travail ciblé",
+                "durationLabel": "35 min",
+                "type": "recovery",
                 "flexRatio": 1
               }
             ],
@@ -2866,26 +2854,26 @@
             "isRestDay": false,
             "category": "SÉANCE QUALITATIVE",
             "title": "Séance Seuil 2 × 8 min (7,3 km)",
-            "duration": "41 min",
+            "duration": "43 min",
             "distance": "7,3 km",
             "targetPace": "3:43/km",
-            "targetZoneLabel": "Zone 3–4",
-            "targetZoneBpm": "160–173 bpm",
+            "targetZoneLabel": "Zone 4",
+            "targetZoneBpm": "163–173 bpm",
             "targetZoneSegments": [
               {
                 "color": "#93C5FD",
-                "flex": 1.2
+                "flex": 0.8
               },
               {
                 "color": "#FBBF24",
-                "flex": 2
+                "flex": 1.5
               },
               {
                 "color": "#FC4C02",
-                "flex": 2
+                "flex": 2.5
               }
             ],
-            "pinPositionPercent": 68,
+            "pinPositionPercent": 72,
             "effortBlocks": [
               {
                 "title": "Échauffement",
@@ -2894,22 +2882,22 @@
                 "flexRatio": 1
               },
               {
-                "title": "Bloc Seuil",
-                "durationLabel": "25 min",
+                "title": "Bloc Seuil 2 × 8 min",
+                "durationLabel": "18 min",
                 "type": "threshold",
-                "flexRatio": 2
+                "flexRatio": 1.8
               },
               {
                 "title": "Retour au calme",
-                "durationLabel": "5 min",
+                "durationLabel": "10 min",
                 "type": "cooldown",
-                "flexRatio": 1
+                "flexRatio": 0.7
               }
             ],
             "tags": [
               "7,3 km",
               "Seuil : 3:43/km",
-              "Zone 3/4"
+              "Zone 4"
             ],
             "aiAdjustmentNote": "Séance clé au seuil (3:43/km) pour repousser l'acidose lactique.",
             "tss": 47
@@ -2973,15 +2961,15 @@
             "targetZoneSegments": [
               {
                 "color": "#93C5FD",
-                "flex": 1.2
+                "flex": 0.8
               },
               {
                 "color": "#FBBF24",
-                "flex": 2
+                "flex": 1.5
               },
               {
                 "color": "#FC4C02",
-                "flex": 2
+                "flex": 2.5
               }
             ],
             "pinPositionPercent": 56,
@@ -2993,16 +2981,16 @@
                 "flexRatio": 1
               },
               {
-                "title": "Bloc Seuil",
-                "durationLabel": "25 min",
+                "title": "Bloc Spécifique",
+                "durationLabel": "28 min",
                 "type": "threshold",
-                "flexRatio": 2
+                "flexRatio": 2.4
               },
               {
                 "title": "Retour au calme",
-                "durationLabel": "5 min",
+                "durationLabel": "10 min",
                 "type": "cooldown",
-                "flexRatio": 1
+                "flexRatio": 0.7
               }
             ],
             "tags": [
@@ -3047,21 +3035,9 @@
             "pinPositionPercent": 45,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "title": "Sortie Longue Z2",
+                "durationLabel": "56 min",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -3185,21 +3161,9 @@
             "pinPositionPercent": 25,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
-                "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
+                "title": "Travail ciblé",
+                "durationLabel": "35 min",
+                "type": "recovery",
                 "flexRatio": 1
               }
             ],
@@ -3223,26 +3187,26 @@
             "isRestDay": false,
             "category": "SÉANCE QUALITATIVE",
             "title": "Séance Seuil 2 × 8 min (8,1 km)",
-            "duration": "45 min",
+            "duration": "43 min",
             "distance": "8,1 km",
             "targetPace": "3:43/km",
-            "targetZoneLabel": "Zone 3–4",
-            "targetZoneBpm": "160–173 bpm",
+            "targetZoneLabel": "Zone 4",
+            "targetZoneBpm": "163–173 bpm",
             "targetZoneSegments": [
               {
                 "color": "#93C5FD",
-                "flex": 1.2
+                "flex": 0.8
               },
               {
                 "color": "#FBBF24",
-                "flex": 2
+                "flex": 1.5
               },
               {
                 "color": "#FC4C02",
-                "flex": 2
+                "flex": 2.5
               }
             ],
-            "pinPositionPercent": 68,
+            "pinPositionPercent": 72,
             "effortBlocks": [
               {
                 "title": "Échauffement",
@@ -3251,22 +3215,22 @@
                 "flexRatio": 1
               },
               {
-                "title": "Bloc Seuil",
-                "durationLabel": "25 min",
+                "title": "Bloc Seuil 2 × 8 min",
+                "durationLabel": "18 min",
                 "type": "threshold",
-                "flexRatio": 2
+                "flexRatio": 1.8
               },
               {
                 "title": "Retour au calme",
-                "durationLabel": "5 min",
+                "durationLabel": "10 min",
                 "type": "cooldown",
-                "flexRatio": 1
+                "flexRatio": 0.7
               }
             ],
             "tags": [
               "8,1 km",
               "Seuil : 3:43/km",
-              "Zone 3/4"
+              "Zone 4"
             ],
             "aiAdjustmentNote": "Séance clé au seuil (3:43/km) pour repousser l'acidose lactique.",
             "tss": 53
@@ -3330,15 +3294,15 @@
             "targetZoneSegments": [
               {
                 "color": "#93C5FD",
-                "flex": 1.2
+                "flex": 0.8
               },
               {
                 "color": "#FBBF24",
-                "flex": 2
+                "flex": 1.5
               },
               {
                 "color": "#FC4C02",
-                "flex": 2
+                "flex": 2.5
               }
             ],
             "pinPositionPercent": 56,
@@ -3350,16 +3314,16 @@
                 "flexRatio": 1
               },
               {
-                "title": "Bloc Seuil",
-                "durationLabel": "25 min",
+                "title": "Bloc Spécifique",
+                "durationLabel": "28 min",
                 "type": "threshold",
-                "flexRatio": 2
+                "flexRatio": 2.4
               },
               {
                 "title": "Retour au calme",
-                "durationLabel": "5 min",
+                "durationLabel": "10 min",
                 "type": "cooldown",
-                "flexRatio": 1
+                "flexRatio": 0.7
               }
             ],
             "tags": [
@@ -3404,21 +3368,9 @@
             "pinPositionPercent": 45,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "title": "Sortie Longue Z2",
+                "durationLabel": "1h02",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -3542,21 +3494,9 @@
             "pinPositionPercent": 25,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
-                "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
+                "title": "Travail ciblé",
+                "durationLabel": "35 min",
+                "type": "recovery",
                 "flexRatio": 1
               }
             ],
@@ -3580,26 +3520,26 @@
             "isRestDay": false,
             "category": "SÉANCE QUALITATIVE",
             "title": "Séance Seuil 2 × 8 min (8,8 km)",
-            "duration": "49 min",
+            "duration": "43 min",
             "distance": "8,8 km",
             "targetPace": "3:43/km",
-            "targetZoneLabel": "Zone 3–4",
-            "targetZoneBpm": "160–173 bpm",
+            "targetZoneLabel": "Zone 4",
+            "targetZoneBpm": "163–173 bpm",
             "targetZoneSegments": [
               {
                 "color": "#93C5FD",
-                "flex": 1.2
+                "flex": 0.8
               },
               {
                 "color": "#FBBF24",
-                "flex": 2
+                "flex": 1.5
               },
               {
                 "color": "#FC4C02",
-                "flex": 2
+                "flex": 2.5
               }
             ],
-            "pinPositionPercent": 68,
+            "pinPositionPercent": 72,
             "effortBlocks": [
               {
                 "title": "Échauffement",
@@ -3608,22 +3548,22 @@
                 "flexRatio": 1
               },
               {
-                "title": "Bloc Seuil",
-                "durationLabel": "25 min",
+                "title": "Bloc Seuil 2 × 8 min",
+                "durationLabel": "18 min",
                 "type": "threshold",
-                "flexRatio": 2
+                "flexRatio": 1.8
               },
               {
                 "title": "Retour au calme",
-                "durationLabel": "5 min",
+                "durationLabel": "10 min",
                 "type": "cooldown",
-                "flexRatio": 1
+                "flexRatio": 0.7
               }
             ],
             "tags": [
               "8,8 km",
               "Seuil : 3:43/km",
-              "Zone 3/4"
+              "Zone 4"
             ],
             "aiAdjustmentNote": "Séance clé au seuil (3:43/km) pour repousser l'acidose lactique.",
             "tss": 57
@@ -3687,15 +3627,15 @@
             "targetZoneSegments": [
               {
                 "color": "#93C5FD",
-                "flex": 1.2
+                "flex": 0.8
               },
               {
                 "color": "#FBBF24",
-                "flex": 2
+                "flex": 1.5
               },
               {
                 "color": "#FC4C02",
-                "flex": 2
+                "flex": 2.5
               }
             ],
             "pinPositionPercent": 56,
@@ -3707,16 +3647,16 @@
                 "flexRatio": 1
               },
               {
-                "title": "Bloc Seuil",
-                "durationLabel": "25 min",
+                "title": "Bloc Spécifique",
+                "durationLabel": "28 min",
                 "type": "threshold",
-                "flexRatio": 2
+                "flexRatio": 2.4
               },
               {
                 "title": "Retour au calme",
-                "durationLabel": "5 min",
+                "durationLabel": "10 min",
                 "type": "cooldown",
-                "flexRatio": 1
+                "flexRatio": 0.7
               }
             ],
             "tags": [
@@ -3761,21 +3701,9 @@
             "pinPositionPercent": 45,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "title": "Sortie Longue Z2",
+                "durationLabel": "1h08",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -3899,21 +3827,9 @@
             "pinPositionPercent": 25,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
-                "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
+                "title": "Travail ciblé",
+                "durationLabel": "35 min",
+                "type": "recovery",
                 "flexRatio": 1
               }
             ],
@@ -3937,26 +3853,26 @@
             "isRestDay": false,
             "category": "SÉANCE QUALITATIVE",
             "title": "Rappel Seuil Allégé 2 × 6 min (6,8 km)",
-            "duration": "38 min",
+            "duration": "39 min",
             "distance": "6,8 km",
             "targetPace": "3:43/km",
-            "targetZoneLabel": "Zone 3–4",
-            "targetZoneBpm": "160–173 bpm",
+            "targetZoneLabel": "Zone 4",
+            "targetZoneBpm": "163–173 bpm",
             "targetZoneSegments": [
               {
                 "color": "#93C5FD",
-                "flex": 1.2
+                "flex": 0.8
               },
               {
                 "color": "#FBBF24",
-                "flex": 2
+                "flex": 1.5
               },
               {
                 "color": "#FC4C02",
-                "flex": 2
+                "flex": 2.5
               }
             ],
-            "pinPositionPercent": 68,
+            "pinPositionPercent": 72,
             "effortBlocks": [
               {
                 "title": "Échauffement",
@@ -3965,22 +3881,22 @@
                 "flexRatio": 1
               },
               {
-                "title": "Bloc Seuil",
-                "durationLabel": "25 min",
+                "title": "Bloc Seuil 2 × 6 min",
+                "durationLabel": "14 min",
                 "type": "threshold",
-                "flexRatio": 2
+                "flexRatio": 1.5
               },
               {
                 "title": "Retour au calme",
-                "durationLabel": "5 min",
+                "durationLabel": "10 min",
                 "type": "cooldown",
-                "flexRatio": 1
+                "flexRatio": 0.7
               }
             ],
             "tags": [
               "6,8 km",
               "Seuil : 3:43/km",
-              "Zone 3/4"
+              "Zone 4"
             ],
             "aiAdjustmentNote": "Volume et fractions allégés pour assimiler sans accumuler de fatigue.",
             "tss": 44
@@ -4044,15 +3960,15 @@
             "targetZoneSegments": [
               {
                 "color": "#93C5FD",
-                "flex": 1.2
+                "flex": 0.8
               },
               {
                 "color": "#FBBF24",
-                "flex": 2
+                "flex": 1.5
               },
               {
                 "color": "#FC4C02",
-                "flex": 2
+                "flex": 2.5
               }
             ],
             "pinPositionPercent": 56,
@@ -4064,16 +3980,16 @@
                 "flexRatio": 1
               },
               {
-                "title": "Bloc Seuil",
-                "durationLabel": "25 min",
+                "title": "Bloc Spécifique",
+                "durationLabel": "28 min",
                 "type": "threshold",
-                "flexRatio": 2
+                "flexRatio": 2.4
               },
               {
                 "title": "Retour au calme",
-                "durationLabel": "5 min",
+                "durationLabel": "10 min",
                 "type": "cooldown",
-                "flexRatio": 1
+                "flexRatio": 0.7
               }
             ],
             "tags": [
@@ -4118,21 +4034,9 @@
             "pinPositionPercent": 45,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "title": "Sortie Longue Z2",
+                "durationLabel": "52 min",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -4256,21 +4160,9 @@
             "pinPositionPercent": 25,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
-                "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
+                "title": "Travail ciblé",
+                "durationLabel": "35 min",
+                "type": "recovery",
                 "flexRatio": 1
               }
             ],
@@ -4294,26 +4186,26 @@
             "isRestDay": false,
             "category": "SÉANCE QUALITATIVE",
             "title": "Séance Seuil 3 × 8 min (8,1 km)",
-            "duration": "45 min",
+            "duration": "53 min",
             "distance": "8,1 km",
             "targetPace": "3:43/km",
-            "targetZoneLabel": "Zone 3–4",
-            "targetZoneBpm": "160–173 bpm",
+            "targetZoneLabel": "Zone 4",
+            "targetZoneBpm": "163–173 bpm",
             "targetZoneSegments": [
               {
                 "color": "#93C5FD",
-                "flex": 1.2
+                "flex": 0.8
               },
               {
                 "color": "#FBBF24",
-                "flex": 2
+                "flex": 1.5
               },
               {
                 "color": "#FC4C02",
-                "flex": 2
+                "flex": 2.5
               }
             ],
-            "pinPositionPercent": 68,
+            "pinPositionPercent": 72,
             "effortBlocks": [
               {
                 "title": "Échauffement",
@@ -4322,22 +4214,22 @@
                 "flexRatio": 1
               },
               {
-                "title": "Bloc Seuil",
-                "durationLabel": "25 min",
+                "title": "Bloc Seuil 3 × 8 min",
+                "durationLabel": "28 min",
                 "type": "threshold",
-                "flexRatio": 2
+                "flexRatio": 2.8
               },
               {
                 "title": "Retour au calme",
-                "durationLabel": "5 min",
+                "durationLabel": "10 min",
                 "type": "cooldown",
-                "flexRatio": 1
+                "flexRatio": 0.7
               }
             ],
             "tags": [
               "8,1 km",
               "Seuil : 3:43/km",
-              "Zone 3/4"
+              "Zone 4"
             ],
             "aiAdjustmentNote": "Séance clé au seuil (3:43/km) pour repousser l'acidose lactique.",
             "tss": 53
@@ -4401,15 +4293,15 @@
             "targetZoneSegments": [
               {
                 "color": "#93C5FD",
-                "flex": 1.2
+                "flex": 0.8
               },
               {
                 "color": "#FBBF24",
-                "flex": 2
+                "flex": 1.5
               },
               {
                 "color": "#FC4C02",
-                "flex": 2
+                "flex": 2.5
               }
             ],
             "pinPositionPercent": 56,
@@ -4421,16 +4313,16 @@
                 "flexRatio": 1
               },
               {
-                "title": "Bloc Seuil",
-                "durationLabel": "25 min",
+                "title": "Bloc Spécifique",
+                "durationLabel": "28 min",
                 "type": "threshold",
-                "flexRatio": 2
+                "flexRatio": 2.4
               },
               {
                 "title": "Retour au calme",
-                "durationLabel": "5 min",
+                "durationLabel": "10 min",
                 "type": "cooldown",
-                "flexRatio": 1
+                "flexRatio": 0.7
               }
             ],
             "tags": [
@@ -4475,21 +4367,9 @@
             "pinPositionPercent": 45,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "title": "Sortie Longue Z2",
+                "durationLabel": "1h02",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -4613,21 +4493,9 @@
             "pinPositionPercent": 25,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
-                "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
+                "title": "Travail ciblé",
+                "durationLabel": "35 min",
+                "type": "recovery",
                 "flexRatio": 1
               }
             ],
@@ -4651,26 +4519,26 @@
             "isRestDay": false,
             "category": "SÉANCE QUALITATIVE",
             "title": "Séance Seuil 3 × 8 min (8,8 km)",
-            "duration": "49 min",
+            "duration": "53 min",
             "distance": "8,8 km",
             "targetPace": "3:43/km",
-            "targetZoneLabel": "Zone 3–4",
-            "targetZoneBpm": "160–173 bpm",
+            "targetZoneLabel": "Zone 4",
+            "targetZoneBpm": "163–173 bpm",
             "targetZoneSegments": [
               {
                 "color": "#93C5FD",
-                "flex": 1.2
+                "flex": 0.8
               },
               {
                 "color": "#FBBF24",
-                "flex": 2
+                "flex": 1.5
               },
               {
                 "color": "#FC4C02",
-                "flex": 2
+                "flex": 2.5
               }
             ],
-            "pinPositionPercent": 68,
+            "pinPositionPercent": 72,
             "effortBlocks": [
               {
                 "title": "Échauffement",
@@ -4679,22 +4547,22 @@
                 "flexRatio": 1
               },
               {
-                "title": "Bloc Seuil",
-                "durationLabel": "25 min",
+                "title": "Bloc Seuil 3 × 8 min",
+                "durationLabel": "28 min",
                 "type": "threshold",
-                "flexRatio": 2
+                "flexRatio": 2.8
               },
               {
                 "title": "Retour au calme",
-                "durationLabel": "5 min",
+                "durationLabel": "10 min",
                 "type": "cooldown",
-                "flexRatio": 1
+                "flexRatio": 0.7
               }
             ],
             "tags": [
               "8,8 km",
               "Seuil : 3:43/km",
-              "Zone 3/4"
+              "Zone 4"
             ],
             "aiAdjustmentNote": "Séance clé au seuil (3:43/km) pour repousser l'acidose lactique.",
             "tss": 57
@@ -4758,15 +4626,15 @@
             "targetZoneSegments": [
               {
                 "color": "#93C5FD",
-                "flex": 1.2
+                "flex": 0.8
               },
               {
                 "color": "#FBBF24",
-                "flex": 2
+                "flex": 1.5
               },
               {
                 "color": "#FC4C02",
-                "flex": 2
+                "flex": 2.5
               }
             ],
             "pinPositionPercent": 56,
@@ -4778,16 +4646,16 @@
                 "flexRatio": 1
               },
               {
-                "title": "Bloc Seuil",
-                "durationLabel": "25 min",
+                "title": "Bloc Spécifique",
+                "durationLabel": "28 min",
                 "type": "threshold",
-                "flexRatio": 2
+                "flexRatio": 2.4
               },
               {
                 "title": "Retour au calme",
-                "durationLabel": "5 min",
+                "durationLabel": "10 min",
                 "type": "cooldown",
-                "flexRatio": 1
+                "flexRatio": 0.7
               }
             ],
             "tags": [
@@ -4832,21 +4700,9 @@
             "pinPositionPercent": 45,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "title": "Sortie Longue Z2",
+                "durationLabel": "1h08",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -4970,21 +4826,9 @@
             "pinPositionPercent": 25,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
-                "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
+                "title": "Travail ciblé",
+                "durationLabel": "35 min",
+                "type": "recovery",
                 "flexRatio": 1
               }
             ],
@@ -5008,26 +4852,26 @@
             "isRestDay": false,
             "category": "SÉANCE QUALITATIVE",
             "title": "Séance Seuil 4 × 8 min (7,3 km)",
-            "duration": "41 min",
+            "duration": "63 min",
             "distance": "7,3 km",
             "targetPace": "3:43/km",
-            "targetZoneLabel": "Zone 3–4",
-            "targetZoneBpm": "160–173 bpm",
+            "targetZoneLabel": "Zone 4",
+            "targetZoneBpm": "163–173 bpm",
             "targetZoneSegments": [
               {
                 "color": "#93C5FD",
-                "flex": 1.2
+                "flex": 0.8
               },
               {
                 "color": "#FBBF24",
-                "flex": 2
+                "flex": 1.5
               },
               {
                 "color": "#FC4C02",
-                "flex": 2
+                "flex": 2.5
               }
             ],
-            "pinPositionPercent": 68,
+            "pinPositionPercent": 72,
             "effortBlocks": [
               {
                 "title": "Échauffement",
@@ -5036,22 +4880,22 @@
                 "flexRatio": 1
               },
               {
-                "title": "Bloc Seuil",
-                "durationLabel": "25 min",
+                "title": "Bloc Seuil 4 × 8 min",
+                "durationLabel": "38 min",
                 "type": "threshold",
-                "flexRatio": 2
+                "flexRatio": 3.8
               },
               {
                 "title": "Retour au calme",
-                "durationLabel": "5 min",
+                "durationLabel": "10 min",
                 "type": "cooldown",
-                "flexRatio": 1
+                "flexRatio": 0.7
               }
             ],
             "tags": [
               "7,3 km",
               "Seuil : 3:43/km",
-              "Zone 3/4"
+              "Zone 4"
             ],
             "aiAdjustmentNote": "Séance clé au seuil (3:43/km) pour repousser l'acidose lactique.",
             "tss": 47
@@ -5115,15 +4959,15 @@
             "targetZoneSegments": [
               {
                 "color": "#93C5FD",
-                "flex": 1.2
+                "flex": 0.8
               },
               {
                 "color": "#FBBF24",
-                "flex": 2
+                "flex": 1.5
               },
               {
                 "color": "#FC4C02",
-                "flex": 2
+                "flex": 2.5
               }
             ],
             "pinPositionPercent": 56,
@@ -5135,16 +4979,16 @@
                 "flexRatio": 1
               },
               {
-                "title": "Bloc Seuil",
-                "durationLabel": "25 min",
+                "title": "Bloc Spécifique",
+                "durationLabel": "28 min",
                 "type": "threshold",
-                "flexRatio": 2
+                "flexRatio": 2.4
               },
               {
                 "title": "Retour au calme",
-                "durationLabel": "5 min",
+                "durationLabel": "10 min",
                 "type": "cooldown",
-                "flexRatio": 1
+                "flexRatio": 0.7
               }
             ],
             "tags": [
@@ -5189,21 +5033,9 @@
             "pinPositionPercent": 45,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "title": "Sortie Longue Z2",
+                "durationLabel": "56 min",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -5327,21 +5159,9 @@
             "pinPositionPercent": 25,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
-                "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
+                "title": "Travail ciblé",
+                "durationLabel": "35 min",
+                "type": "recovery",
                 "flexRatio": 1
               }
             ],
@@ -5365,26 +5185,26 @@
             "isRestDay": false,
             "category": "SÉANCE QUALITATIVE",
             "title": "Séance Seuil 4 × 8 min (5,2 km)",
-            "duration": "29 min",
+            "duration": "63 min",
             "distance": "5,2 km",
             "targetPace": "3:43/km",
-            "targetZoneLabel": "Zone 3–4",
-            "targetZoneBpm": "160–173 bpm",
+            "targetZoneLabel": "Zone 4",
+            "targetZoneBpm": "163–173 bpm",
             "targetZoneSegments": [
               {
                 "color": "#93C5FD",
-                "flex": 1.2
+                "flex": 0.8
               },
               {
                 "color": "#FBBF24",
-                "flex": 2
+                "flex": 1.5
               },
               {
                 "color": "#FC4C02",
-                "flex": 2
+                "flex": 2.5
               }
             ],
-            "pinPositionPercent": 68,
+            "pinPositionPercent": 72,
             "effortBlocks": [
               {
                 "title": "Échauffement",
@@ -5393,22 +5213,22 @@
                 "flexRatio": 1
               },
               {
-                "title": "Bloc Seuil",
-                "durationLabel": "25 min",
+                "title": "Bloc Seuil 4 × 8 min",
+                "durationLabel": "38 min",
                 "type": "threshold",
-                "flexRatio": 2
+                "flexRatio": 3.8
               },
               {
                 "title": "Retour au calme",
-                "durationLabel": "5 min",
+                "durationLabel": "10 min",
                 "type": "cooldown",
-                "flexRatio": 1
+                "flexRatio": 0.7
               }
             ],
             "tags": [
               "5,2 km",
               "Seuil : 3:43/km",
-              "Zone 3/4"
+              "Zone 4"
             ],
             "aiAdjustmentNote": "Séance clé au seuil (3:43/km) pour repousser l'acidose lactique.",
             "tss": 34
@@ -5472,15 +5292,15 @@
             "targetZoneSegments": [
               {
                 "color": "#93C5FD",
-                "flex": 1.2
+                "flex": 0.8
               },
               {
                 "color": "#FBBF24",
-                "flex": 2
+                "flex": 1.5
               },
               {
                 "color": "#FC4C02",
-                "flex": 2
+                "flex": 2.5
               }
             ],
             "pinPositionPercent": 56,
@@ -5492,16 +5312,16 @@
                 "flexRatio": 1
               },
               {
-                "title": "Bloc Seuil",
-                "durationLabel": "25 min",
+                "title": "Bloc Spécifique",
+                "durationLabel": "28 min",
                 "type": "threshold",
-                "flexRatio": 2
+                "flexRatio": 2.4
               },
               {
                 "title": "Retour au calme",
-                "durationLabel": "5 min",
+                "durationLabel": "10 min",
                 "type": "cooldown",
-                "flexRatio": 1
+                "flexRatio": 0.7
               }
             ],
             "tags": [
@@ -5546,21 +5366,9 @@
             "pinPositionPercent": 45,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "title": "Sortie Longue Z2",
+                "durationLabel": "41 min",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -5651,21 +5459,9 @@
             "pinPositionPercent": 35,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
                 "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "durationLabel": "23 min",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -5711,21 +5507,9 @@
             "pinPositionPercent": 25,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
-                "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
+                "title": "Travail ciblé",
+                "durationLabel": "35 min",
+                "type": "recovery",
                 "flexRatio": 1
               }
             ],
@@ -5749,26 +5533,26 @@
             "isRestDay": false,
             "category": "SÉANCE QUALITATIVE",
             "title": "Séance Seuil 2 × 8 min (5,0 km)",
-            "duration": "28 min",
+            "duration": "43 min",
             "distance": "5,0 km",
             "targetPace": "4:52/km",
-            "targetZoneLabel": "Zone 3–4",
-            "targetZoneBpm": "160–173 bpm",
+            "targetZoneLabel": "Zone 4",
+            "targetZoneBpm": "163–173 bpm",
             "targetZoneSegments": [
               {
                 "color": "#93C5FD",
-                "flex": 1.2
+                "flex": 0.8
               },
               {
                 "color": "#FBBF24",
-                "flex": 2
+                "flex": 1.5
               },
               {
                 "color": "#FC4C02",
-                "flex": 2
+                "flex": 2.5
               }
             ],
-            "pinPositionPercent": 68,
+            "pinPositionPercent": 72,
             "effortBlocks": [
               {
                 "title": "Échauffement",
@@ -5777,22 +5561,22 @@
                 "flexRatio": 1
               },
               {
-                "title": "Bloc Seuil",
-                "durationLabel": "25 min",
+                "title": "Bloc Seuil 2 × 8 min",
+                "durationLabel": "18 min",
                 "type": "threshold",
-                "flexRatio": 2
+                "flexRatio": 1.8
               },
               {
                 "title": "Retour au calme",
-                "durationLabel": "5 min",
+                "durationLabel": "10 min",
                 "type": "cooldown",
-                "flexRatio": 1
+                "flexRatio": 0.7
               }
             ],
             "tags": [
               "5,0 km",
               "Seuil : 4:52/km",
-              "Zone 3/4"
+              "Zone 4"
             ],
             "aiAdjustmentNote": "Séance clé au seuil (4:52/km) pour repousser l'acidose lactique.",
             "tss": 33
@@ -5856,15 +5640,15 @@
             "targetZoneSegments": [
               {
                 "color": "#93C5FD",
-                "flex": 1.2
+                "flex": 0.8
               },
               {
                 "color": "#FBBF24",
-                "flex": 2
+                "flex": 1.5
               },
               {
                 "color": "#FC4C02",
-                "flex": 2
+                "flex": 2.5
               }
             ],
             "pinPositionPercent": 56,
@@ -5876,16 +5660,16 @@
                 "flexRatio": 1
               },
               {
-                "title": "Bloc Seuil",
-                "durationLabel": "25 min",
+                "title": "Bloc Spécifique",
+                "durationLabel": "28 min",
                 "type": "threshold",
-                "flexRatio": 2
+                "flexRatio": 2.4
               },
               {
                 "title": "Retour au calme",
-                "durationLabel": "5 min",
+                "durationLabel": "10 min",
                 "type": "cooldown",
-                "flexRatio": 1
+                "flexRatio": 0.7
               }
             ],
             "tags": [
@@ -5930,21 +5714,9 @@
             "pinPositionPercent": 45,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "title": "Sortie Longue Z2",
+                "durationLabel": "41 min",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -6029,21 +5801,9 @@
             "pinPositionPercent": 35,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
                 "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "durationLabel": "23 min",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -6089,21 +5849,9 @@
             "pinPositionPercent": 25,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
-                "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
+                "title": "Travail ciblé",
+                "durationLabel": "35 min",
+                "type": "recovery",
                 "flexRatio": 1
               }
             ],
@@ -6127,26 +5875,26 @@
             "isRestDay": false,
             "category": "SÉANCE QUALITATIVE",
             "title": "Séance Seuil 2 × 8 min (5,0 km)",
-            "duration": "28 min",
+            "duration": "43 min",
             "distance": "5,0 km",
             "targetPace": "4:52/km",
-            "targetZoneLabel": "Zone 3–4",
-            "targetZoneBpm": "160–173 bpm",
+            "targetZoneLabel": "Zone 4",
+            "targetZoneBpm": "163–173 bpm",
             "targetZoneSegments": [
               {
                 "color": "#93C5FD",
-                "flex": 1.2
+                "flex": 0.8
               },
               {
                 "color": "#FBBF24",
-                "flex": 2
+                "flex": 1.5
               },
               {
                 "color": "#FC4C02",
-                "flex": 2
+                "flex": 2.5
               }
             ],
-            "pinPositionPercent": 68,
+            "pinPositionPercent": 72,
             "effortBlocks": [
               {
                 "title": "Échauffement",
@@ -6155,22 +5903,22 @@
                 "flexRatio": 1
               },
               {
-                "title": "Bloc Seuil",
-                "durationLabel": "25 min",
+                "title": "Bloc Seuil 2 × 8 min",
+                "durationLabel": "18 min",
                 "type": "threshold",
-                "flexRatio": 2
+                "flexRatio": 1.8
               },
               {
                 "title": "Retour au calme",
-                "durationLabel": "5 min",
+                "durationLabel": "10 min",
                 "type": "cooldown",
-                "flexRatio": 1
+                "flexRatio": 0.7
               }
             ],
             "tags": [
               "5,0 km",
               "Seuil : 4:52/km",
-              "Zone 3/4"
+              "Zone 4"
             ],
             "aiAdjustmentNote": "Séance clé au seuil (4:52/km) pour repousser l'acidose lactique.",
             "tss": 33
@@ -6234,15 +5982,15 @@
             "targetZoneSegments": [
               {
                 "color": "#93C5FD",
-                "flex": 1.2
+                "flex": 0.8
               },
               {
                 "color": "#FBBF24",
-                "flex": 2
+                "flex": 1.5
               },
               {
                 "color": "#FC4C02",
-                "flex": 2
+                "flex": 2.5
               }
             ],
             "pinPositionPercent": 56,
@@ -6254,16 +6002,16 @@
                 "flexRatio": 1
               },
               {
-                "title": "Bloc Seuil",
-                "durationLabel": "25 min",
+                "title": "Bloc Spécifique",
+                "durationLabel": "28 min",
                 "type": "threshold",
-                "flexRatio": 2
+                "flexRatio": 2.4
               },
               {
                 "title": "Retour au calme",
-                "durationLabel": "5 min",
+                "durationLabel": "10 min",
                 "type": "cooldown",
-                "flexRatio": 1
+                "flexRatio": 0.7
               }
             ],
             "tags": [
@@ -6308,21 +6056,9 @@
             "pinPositionPercent": 45,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "title": "Sortie Longue Z2",
+                "durationLabel": "41 min",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -6407,21 +6143,9 @@
             "pinPositionPercent": 35,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
                 "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "durationLabel": "24 min",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -6467,21 +6191,9 @@
             "pinPositionPercent": 25,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
-                "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
+                "title": "Travail ciblé",
+                "durationLabel": "35 min",
+                "type": "recovery",
                 "flexRatio": 1
               }
             ],
@@ -6505,26 +6217,26 @@
             "isRestDay": false,
             "category": "SÉANCE QUALITATIVE",
             "title": "Séance Seuil 2 × 8 min (5,0 km)",
-            "duration": "28 min",
+            "duration": "43 min",
             "distance": "5,0 km",
             "targetPace": "4:52/km",
-            "targetZoneLabel": "Zone 3–4",
-            "targetZoneBpm": "160–173 bpm",
+            "targetZoneLabel": "Zone 4",
+            "targetZoneBpm": "163–173 bpm",
             "targetZoneSegments": [
               {
                 "color": "#93C5FD",
-                "flex": 1.2
+                "flex": 0.8
               },
               {
                 "color": "#FBBF24",
-                "flex": 2
+                "flex": 1.5
               },
               {
                 "color": "#FC4C02",
-                "flex": 2
+                "flex": 2.5
               }
             ],
-            "pinPositionPercent": 68,
+            "pinPositionPercent": 72,
             "effortBlocks": [
               {
                 "title": "Échauffement",
@@ -6533,22 +6245,22 @@
                 "flexRatio": 1
               },
               {
-                "title": "Bloc Seuil",
-                "durationLabel": "25 min",
+                "title": "Bloc Seuil 2 × 8 min",
+                "durationLabel": "18 min",
                 "type": "threshold",
-                "flexRatio": 2
+                "flexRatio": 1.8
               },
               {
                 "title": "Retour au calme",
-                "durationLabel": "5 min",
+                "durationLabel": "10 min",
                 "type": "cooldown",
-                "flexRatio": 1
+                "flexRatio": 0.7
               }
             ],
             "tags": [
               "5,0 km",
               "Seuil : 4:52/km",
-              "Zone 3/4"
+              "Zone 4"
             ],
             "aiAdjustmentNote": "Séance clé au seuil (4:52/km) pour repousser l'acidose lactique.",
             "tss": 33
@@ -6612,15 +6324,15 @@
             "targetZoneSegments": [
               {
                 "color": "#93C5FD",
-                "flex": 1.2
+                "flex": 0.8
               },
               {
                 "color": "#FBBF24",
-                "flex": 2
+                "flex": 1.5
               },
               {
                 "color": "#FC4C02",
-                "flex": 2
+                "flex": 2.5
               }
             ],
             "pinPositionPercent": 56,
@@ -6632,16 +6344,16 @@
                 "flexRatio": 1
               },
               {
-                "title": "Bloc Seuil",
-                "durationLabel": "25 min",
+                "title": "Bloc Spécifique",
+                "durationLabel": "28 min",
                 "type": "threshold",
-                "flexRatio": 2
+                "flexRatio": 2.4
               },
               {
                 "title": "Retour au calme",
-                "durationLabel": "5 min",
+                "durationLabel": "10 min",
                 "type": "cooldown",
-                "flexRatio": 1
+                "flexRatio": 0.7
               }
             ],
             "tags": [
@@ -6686,21 +6398,9 @@
             "pinPositionPercent": 45,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "title": "Sortie Longue Z2",
+                "durationLabel": "41 min",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -6785,21 +6485,9 @@
             "pinPositionPercent": 35,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
                 "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "durationLabel": "23 min",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -6845,21 +6533,9 @@
             "pinPositionPercent": 25,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
-                "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
+                "title": "Travail ciblé",
+                "durationLabel": "35 min",
+                "type": "recovery",
                 "flexRatio": 1
               }
             ],
@@ -6883,26 +6559,26 @@
             "isRestDay": false,
             "category": "SÉANCE QUALITATIVE",
             "title": "Rappel Seuil Allégé 2 × 6 min (5,0 km)",
-            "duration": "28 min",
+            "duration": "39 min",
             "distance": "5,0 km",
             "targetPace": "4:52/km",
-            "targetZoneLabel": "Zone 3–4",
-            "targetZoneBpm": "160–173 bpm",
+            "targetZoneLabel": "Zone 4",
+            "targetZoneBpm": "163–173 bpm",
             "targetZoneSegments": [
               {
                 "color": "#93C5FD",
-                "flex": 1.2
+                "flex": 0.8
               },
               {
                 "color": "#FBBF24",
-                "flex": 2
+                "flex": 1.5
               },
               {
                 "color": "#FC4C02",
-                "flex": 2
+                "flex": 2.5
               }
             ],
-            "pinPositionPercent": 68,
+            "pinPositionPercent": 72,
             "effortBlocks": [
               {
                 "title": "Échauffement",
@@ -6911,22 +6587,22 @@
                 "flexRatio": 1
               },
               {
-                "title": "Bloc Seuil",
-                "durationLabel": "25 min",
+                "title": "Bloc Seuil 2 × 6 min",
+                "durationLabel": "14 min",
                 "type": "threshold",
-                "flexRatio": 2
+                "flexRatio": 1.5
               },
               {
                 "title": "Retour au calme",
-                "durationLabel": "5 min",
+                "durationLabel": "10 min",
                 "type": "cooldown",
-                "flexRatio": 1
+                "flexRatio": 0.7
               }
             ],
             "tags": [
               "5,0 km",
               "Seuil : 4:52/km",
-              "Zone 3/4"
+              "Zone 4"
             ],
             "aiAdjustmentNote": "Volume et fractions allégés pour assimiler sans accumuler de fatigue.",
             "tss": 33
@@ -6990,15 +6666,15 @@
             "targetZoneSegments": [
               {
                 "color": "#93C5FD",
-                "flex": 1.2
+                "flex": 0.8
               },
               {
                 "color": "#FBBF24",
-                "flex": 2
+                "flex": 1.5
               },
               {
                 "color": "#FC4C02",
-                "flex": 2
+                "flex": 2.5
               }
             ],
             "pinPositionPercent": 56,
@@ -7010,16 +6686,16 @@
                 "flexRatio": 1
               },
               {
-                "title": "Bloc Seuil",
-                "durationLabel": "25 min",
+                "title": "Bloc Spécifique",
+                "durationLabel": "28 min",
                 "type": "threshold",
-                "flexRatio": 2
+                "flexRatio": 2.4
               },
               {
                 "title": "Retour au calme",
-                "durationLabel": "5 min",
+                "durationLabel": "10 min",
                 "type": "cooldown",
-                "flexRatio": 1
+                "flexRatio": 0.7
               }
             ],
             "tags": [
@@ -7064,21 +6740,9 @@
             "pinPositionPercent": 45,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "title": "Sortie Longue Z2",
+                "durationLabel": "41 min",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -7169,21 +6833,9 @@
             "pinPositionPercent": 35,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
                 "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "durationLabel": "47 min",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -7229,21 +6881,9 @@
             "pinPositionPercent": 25,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
-                "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
+                "title": "Travail ciblé",
+                "durationLabel": "35 min",
+                "type": "recovery",
                 "flexRatio": 1
               }
             ],
@@ -7353,15 +6993,15 @@
             "targetZoneSegments": [
               {
                 "color": "#93C5FD",
-                "flex": 1.2
+                "flex": 0.8
               },
               {
                 "color": "#FBBF24",
-                "flex": 2
+                "flex": 1.5
               },
               {
                 "color": "#FC4C02",
-                "flex": 2
+                "flex": 2.5
               }
             ],
             "pinPositionPercent": 56,
@@ -7373,16 +7013,16 @@
                 "flexRatio": 1
               },
               {
-                "title": "Bloc Seuil",
-                "durationLabel": "25 min",
+                "title": "Bloc Spécifique",
+                "durationLabel": "28 min",
                 "type": "threshold",
-                "flexRatio": 2
+                "flexRatio": 2.4
               },
               {
                 "title": "Retour au calme",
-                "durationLabel": "5 min",
+                "durationLabel": "10 min",
                 "type": "cooldown",
-                "flexRatio": 1
+                "flexRatio": 0.7
               }
             ],
             "tags": [
@@ -7427,21 +7067,9 @@
             "pinPositionPercent": 45,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "title": "Sortie Longue Z2",
+                "durationLabel": "1h14",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -7526,21 +7154,9 @@
             "pinPositionPercent": 35,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
                 "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "durationLabel": "52 min",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -7586,21 +7202,9 @@
             "pinPositionPercent": 25,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
-                "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
+                "title": "Travail ciblé",
+                "durationLabel": "35 min",
+                "type": "recovery",
                 "flexRatio": 1
               }
             ],
@@ -7710,15 +7314,15 @@
             "targetZoneSegments": [
               {
                 "color": "#93C5FD",
-                "flex": 1.2
+                "flex": 0.8
               },
               {
                 "color": "#FBBF24",
-                "flex": 2
+                "flex": 1.5
               },
               {
                 "color": "#FC4C02",
-                "flex": 2
+                "flex": 2.5
               }
             ],
             "pinPositionPercent": 56,
@@ -7730,16 +7334,16 @@
                 "flexRatio": 1
               },
               {
-                "title": "Bloc Seuil",
-                "durationLabel": "25 min",
+                "title": "Bloc Spécifique",
+                "durationLabel": "28 min",
                 "type": "threshold",
-                "flexRatio": 2
+                "flexRatio": 2.4
               },
               {
                 "title": "Retour au calme",
-                "durationLabel": "5 min",
+                "durationLabel": "10 min",
                 "type": "cooldown",
-                "flexRatio": 1
+                "flexRatio": 0.7
               }
             ],
             "tags": [
@@ -7784,21 +7388,9 @@
             "pinPositionPercent": 45,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "title": "Sortie Longue Z2",
+                "durationLabel": "1h30",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -7883,21 +7475,9 @@
             "pinPositionPercent": 35,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
                 "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "durationLabel": "45 min",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -7943,21 +7523,9 @@
             "pinPositionPercent": 25,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
-                "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
+                "title": "Travail ciblé",
+                "durationLabel": "35 min",
+                "type": "recovery",
                 "flexRatio": 1
               }
             ],
@@ -8067,15 +7635,15 @@
             "targetZoneSegments": [
               {
                 "color": "#93C5FD",
-                "flex": 1.2
+                "flex": 0.8
               },
               {
                 "color": "#FBBF24",
-                "flex": 2
+                "flex": 1.5
               },
               {
                 "color": "#FC4C02",
-                "flex": 2
+                "flex": 2.5
               }
             ],
             "pinPositionPercent": 56,
@@ -8087,16 +7655,16 @@
                 "flexRatio": 1
               },
               {
-                "title": "Bloc Seuil",
-                "durationLabel": "25 min",
+                "title": "Bloc Spécifique",
+                "durationLabel": "28 min",
                 "type": "threshold",
-                "flexRatio": 2
+                "flexRatio": 2.4
               },
               {
                 "title": "Retour au calme",
-                "durationLabel": "5 min",
+                "durationLabel": "10 min",
                 "type": "cooldown",
-                "flexRatio": 1
+                "flexRatio": 0.7
               }
             ],
             "tags": [
@@ -8141,21 +7709,9 @@
             "pinPositionPercent": 45,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "title": "Sortie Longue Z2",
+                "durationLabel": "1h10",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -8240,21 +7796,9 @@
             "pinPositionPercent": 35,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
                 "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "durationLabel": "52 min",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -8300,21 +7844,9 @@
             "pinPositionPercent": 25,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
-                "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
+                "title": "Travail ciblé",
+                "durationLabel": "35 min",
+                "type": "recovery",
                 "flexRatio": 1
               }
             ],
@@ -8424,15 +7956,15 @@
             "targetZoneSegments": [
               {
                 "color": "#93C5FD",
-                "flex": 1.2
+                "flex": 0.8
               },
               {
                 "color": "#FBBF24",
-                "flex": 2
+                "flex": 1.5
               },
               {
                 "color": "#FC4C02",
-                "flex": 2
+                "flex": 2.5
               }
             ],
             "pinPositionPercent": 56,
@@ -8444,16 +7976,16 @@
                 "flexRatio": 1
               },
               {
-                "title": "Bloc Seuil",
-                "durationLabel": "25 min",
+                "title": "Bloc Spécifique",
+                "durationLabel": "28 min",
                 "type": "threshold",
-                "flexRatio": 2
+                "flexRatio": 2.4
               },
               {
                 "title": "Retour au calme",
-                "durationLabel": "5 min",
+                "durationLabel": "10 min",
                 "type": "cooldown",
-                "flexRatio": 1
+                "flexRatio": 0.7
               }
             ],
             "tags": [
@@ -8498,21 +8030,9 @@
             "pinPositionPercent": 45,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "title": "Sortie Longue Z2",
+                "durationLabel": "1h22",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -8597,21 +8117,9 @@
             "pinPositionPercent": 35,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
                 "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "durationLabel": "57 min",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -8657,21 +8165,9 @@
             "pinPositionPercent": 25,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
-                "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
+                "title": "Travail ciblé",
+                "durationLabel": "35 min",
+                "type": "recovery",
                 "flexRatio": 1
               }
             ],
@@ -8781,15 +8277,15 @@
             "targetZoneSegments": [
               {
                 "color": "#93C5FD",
-                "flex": 1.2
+                "flex": 0.8
               },
               {
                 "color": "#FBBF24",
-                "flex": 2
+                "flex": 1.5
               },
               {
                 "color": "#FC4C02",
-                "flex": 2
+                "flex": 2.5
               }
             ],
             "pinPositionPercent": 56,
@@ -8801,16 +8297,16 @@
                 "flexRatio": 1
               },
               {
-                "title": "Bloc Seuil",
-                "durationLabel": "25 min",
+                "title": "Bloc Spécifique",
+                "durationLabel": "28 min",
                 "type": "threshold",
-                "flexRatio": 2
+                "flexRatio": 2.4
               },
               {
                 "title": "Retour au calme",
-                "durationLabel": "5 min",
+                "durationLabel": "10 min",
                 "type": "cooldown",
-                "flexRatio": 1
+                "flexRatio": 0.7
               }
             ],
             "tags": [
@@ -8855,21 +8351,9 @@
             "pinPositionPercent": 45,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "title": "Sortie Longue Z2",
+                "durationLabel": "1h30",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -8954,21 +8438,9 @@
             "pinPositionPercent": 35,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
                 "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "durationLabel": "63 min",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -9014,21 +8486,9 @@
             "pinPositionPercent": 25,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
-                "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
+                "title": "Travail ciblé",
+                "durationLabel": "35 min",
+                "type": "recovery",
                 "flexRatio": 1
               }
             ],
@@ -9138,15 +8598,15 @@
             "targetZoneSegments": [
               {
                 "color": "#93C5FD",
-                "flex": 1.2
+                "flex": 0.8
               },
               {
                 "color": "#FBBF24",
-                "flex": 2
+                "flex": 1.5
               },
               {
                 "color": "#FC4C02",
-                "flex": 2
+                "flex": 2.5
               }
             ],
             "pinPositionPercent": 56,
@@ -9158,16 +8618,16 @@
                 "flexRatio": 1
               },
               {
-                "title": "Bloc Seuil",
-                "durationLabel": "25 min",
+                "title": "Bloc Spécifique",
+                "durationLabel": "28 min",
                 "type": "threshold",
-                "flexRatio": 2
+                "flexRatio": 2.4
               },
               {
                 "title": "Retour au calme",
-                "durationLabel": "5 min",
+                "durationLabel": "10 min",
                 "type": "cooldown",
-                "flexRatio": 1
+                "flexRatio": 0.7
               }
             ],
             "tags": [
@@ -9212,21 +8672,9 @@
             "pinPositionPercent": 45,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "title": "Sortie Longue Z2",
+                "durationLabel": "1h39",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -9311,21 +8759,9 @@
             "pinPositionPercent": 35,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
                 "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "durationLabel": "49 min",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -9371,21 +8807,9 @@
             "pinPositionPercent": 25,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
-                "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
+                "title": "Travail ciblé",
+                "durationLabel": "35 min",
+                "type": "recovery",
                 "flexRatio": 1
               }
             ],
@@ -9495,15 +8919,15 @@
             "targetZoneSegments": [
               {
                 "color": "#93C5FD",
-                "flex": 1.2
+                "flex": 0.8
               },
               {
                 "color": "#FBBF24",
-                "flex": 2
+                "flex": 1.5
               },
               {
                 "color": "#FC4C02",
-                "flex": 2
+                "flex": 2.5
               }
             ],
             "pinPositionPercent": 56,
@@ -9515,16 +8939,16 @@
                 "flexRatio": 1
               },
               {
-                "title": "Bloc Seuil",
-                "durationLabel": "25 min",
+                "title": "Bloc Spécifique",
+                "durationLabel": "28 min",
                 "type": "threshold",
-                "flexRatio": 2
+                "flexRatio": 2.4
               },
               {
                 "title": "Retour au calme",
-                "durationLabel": "5 min",
+                "durationLabel": "10 min",
                 "type": "cooldown",
-                "flexRatio": 1
+                "flexRatio": 0.7
               }
             ],
             "tags": [
@@ -9569,21 +8993,9 @@
             "pinPositionPercent": 45,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "title": "Sortie Longue Z2",
+                "durationLabel": "1h16",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -9668,21 +9080,9 @@
             "pinPositionPercent": 35,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
                 "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "durationLabel": "57 min",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -9728,21 +9128,9 @@
             "pinPositionPercent": 25,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
-                "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
+                "title": "Travail ciblé",
+                "durationLabel": "35 min",
+                "type": "recovery",
                 "flexRatio": 1
               }
             ],
@@ -9852,15 +9240,15 @@
             "targetZoneSegments": [
               {
                 "color": "#93C5FD",
-                "flex": 1.2
+                "flex": 0.8
               },
               {
                 "color": "#FBBF24",
-                "flex": 2
+                "flex": 1.5
               },
               {
                 "color": "#FC4C02",
-                "flex": 2
+                "flex": 2.5
               }
             ],
             "pinPositionPercent": 56,
@@ -9872,16 +9260,16 @@
                 "flexRatio": 1
               },
               {
-                "title": "Bloc Seuil",
-                "durationLabel": "25 min",
+                "title": "Bloc Spécifique",
+                "durationLabel": "28 min",
                 "type": "threshold",
-                "flexRatio": 2
+                "flexRatio": 2.4
               },
               {
                 "title": "Retour au calme",
-                "durationLabel": "5 min",
+                "durationLabel": "10 min",
                 "type": "cooldown",
-                "flexRatio": 1
+                "flexRatio": 0.7
               }
             ],
             "tags": [
@@ -9926,21 +9314,9 @@
             "pinPositionPercent": 45,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "title": "Sortie Longue Z2",
+                "durationLabel": "1h30",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -10025,21 +9401,9 @@
             "pinPositionPercent": 35,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
                 "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "durationLabel": "63 min",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -10085,21 +9449,9 @@
             "pinPositionPercent": 25,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
-                "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
+                "title": "Travail ciblé",
+                "durationLabel": "35 min",
+                "type": "recovery",
                 "flexRatio": 1
               }
             ],
@@ -10209,15 +9561,15 @@
             "targetZoneSegments": [
               {
                 "color": "#93C5FD",
-                "flex": 1.2
+                "flex": 0.8
               },
               {
                 "color": "#FBBF24",
-                "flex": 2
+                "flex": 1.5
               },
               {
                 "color": "#FC4C02",
-                "flex": 2
+                "flex": 2.5
               }
             ],
             "pinPositionPercent": 56,
@@ -10229,16 +9581,16 @@
                 "flexRatio": 1
               },
               {
-                "title": "Bloc Seuil",
-                "durationLabel": "25 min",
+                "title": "Bloc Spécifique",
+                "durationLabel": "28 min",
                 "type": "threshold",
-                "flexRatio": 2
+                "flexRatio": 2.4
               },
               {
                 "title": "Retour au calme",
-                "durationLabel": "5 min",
+                "durationLabel": "10 min",
                 "type": "cooldown",
-                "flexRatio": 1
+                "flexRatio": 0.7
               }
             ],
             "tags": [
@@ -10283,21 +9635,9 @@
             "pinPositionPercent": 45,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "title": "Sortie Longue Z2",
+                "durationLabel": "1h39",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -10382,21 +9722,9 @@
             "pinPositionPercent": 35,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
                 "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "durationLabel": "69 min",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -10442,21 +9770,9 @@
             "pinPositionPercent": 25,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
-                "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
+                "title": "Travail ciblé",
+                "durationLabel": "35 min",
+                "type": "recovery",
                 "flexRatio": 1
               }
             ],
@@ -10566,15 +9882,15 @@
             "targetZoneSegments": [
               {
                 "color": "#93C5FD",
-                "flex": 1.2
+                "flex": 0.8
               },
               {
                 "color": "#FBBF24",
-                "flex": 2
+                "flex": 1.5
               },
               {
                 "color": "#FC4C02",
-                "flex": 2
+                "flex": 2.5
               }
             ],
             "pinPositionPercent": 56,
@@ -10586,16 +9902,16 @@
                 "flexRatio": 1
               },
               {
-                "title": "Bloc Seuil",
-                "durationLabel": "25 min",
+                "title": "Bloc Spécifique",
+                "durationLabel": "28 min",
                 "type": "threshold",
-                "flexRatio": 2
+                "flexRatio": 2.4
               },
               {
                 "title": "Retour au calme",
-                "durationLabel": "5 min",
+                "durationLabel": "10 min",
                 "type": "cooldown",
-                "flexRatio": 1
+                "flexRatio": 0.7
               }
             ],
             "tags": [
@@ -10640,21 +9956,9 @@
             "pinPositionPercent": 45,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "title": "Sortie Longue Z2",
+                "durationLabel": "1h49",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -10739,21 +10043,9 @@
             "pinPositionPercent": 35,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
                 "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "durationLabel": "52 min",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -10799,21 +10091,9 @@
             "pinPositionPercent": 25,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
-                "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
+                "title": "Travail ciblé",
+                "durationLabel": "35 min",
+                "type": "recovery",
                 "flexRatio": 1
               }
             ],
@@ -10923,15 +10203,15 @@
             "targetZoneSegments": [
               {
                 "color": "#93C5FD",
-                "flex": 1.2
+                "flex": 0.8
               },
               {
                 "color": "#FBBF24",
-                "flex": 2
+                "flex": 1.5
               },
               {
                 "color": "#FC4C02",
-                "flex": 2
+                "flex": 2.5
               }
             ],
             "pinPositionPercent": 56,
@@ -10943,16 +10223,16 @@
                 "flexRatio": 1
               },
               {
-                "title": "Bloc Seuil",
-                "durationLabel": "25 min",
+                "title": "Bloc Spécifique",
+                "durationLabel": "28 min",
                 "type": "threshold",
-                "flexRatio": 2
+                "flexRatio": 2.4
               },
               {
                 "title": "Retour au calme",
-                "durationLabel": "5 min",
+                "durationLabel": "10 min",
                 "type": "cooldown",
-                "flexRatio": 1
+                "flexRatio": 0.7
               }
             ],
             "tags": [
@@ -10997,21 +10277,9 @@
             "pinPositionPercent": 45,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "title": "Sortie Longue Z2",
+                "durationLabel": "1h22",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -11096,21 +10364,9 @@
             "pinPositionPercent": 35,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
                 "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "durationLabel": "38 min",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],
@@ -11156,21 +10412,9 @@
             "pinPositionPercent": 25,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
-                "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
+                "title": "Travail ciblé",
+                "durationLabel": "35 min",
+                "type": "recovery",
                 "flexRatio": 1
               }
             ],
@@ -11280,15 +10524,15 @@
             "targetZoneSegments": [
               {
                 "color": "#93C5FD",
-                "flex": 1.2
+                "flex": 0.8
               },
               {
                 "color": "#FBBF24",
-                "flex": 2
+                "flex": 1.5
               },
               {
                 "color": "#FC4C02",
-                "flex": 2
+                "flex": 2.5
               }
             ],
             "pinPositionPercent": 56,
@@ -11300,16 +10544,16 @@
                 "flexRatio": 1
               },
               {
-                "title": "Bloc Seuil",
-                "durationLabel": "25 min",
+                "title": "Bloc Spécifique",
+                "durationLabel": "28 min",
                 "type": "threshold",
-                "flexRatio": 2
+                "flexRatio": 2.4
               },
               {
                 "title": "Retour au calme",
-                "durationLabel": "5 min",
+                "durationLabel": "10 min",
                 "type": "cooldown",
-                "flexRatio": 1
+                "flexRatio": 0.7
               }
             ],
             "tags": [
@@ -11354,21 +10598,9 @@
             "pinPositionPercent": 45,
             "effortBlocks": [
               {
-                "title": "Échauffement",
-                "durationLabel": "15 min",
-                "type": "warmup",
-                "flexRatio": 1
-              },
-              {
-                "title": "Endurance Z2",
-                "durationLabel": "25 min",
+                "title": "Sortie Longue Z2",
+                "durationLabel": "1h00",
                 "type": "interval",
-                "flexRatio": 2
-              },
-              {
-                "title": "Retour au calme",
-                "durationLabel": "5 min",
-                "type": "cooldown",
                 "flexRatio": 1
               }
             ],

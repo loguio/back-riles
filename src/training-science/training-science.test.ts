@@ -1,6 +1,8 @@
 import * as fs from "fs";
 import * as path from "path";
 import {
+  buildDefaultEffortBlocks,
+  computeIntervalBlockDuration,
   computePacesFromRecentPerformance,
   computePeriodizedWeekMetrics,
   computeSessionTss,
@@ -345,6 +347,175 @@ describe("computePeriodizedWeekMetrics / deriveStartWeeklyKm (ramp rules)", () =
     const nextBase = computePeriodizedWeekMetrics(12, 16, 30);
     expect(nextBase.targetKm).toBeLessThan(peaks[2]);
     expect(nextBase.targetKm).toBeGreaterThan(peaks[0]);
+  });
+});
+
+describe("computeIntervalBlockDuration (plan-generator.ts) — Bug 4 fix", () => {
+  it("4 × 8 min avec 2 min récup = 38 min (pas 25 min fixe)", () => {
+    expect(computeIntervalBlockDuration(4, 8, 2)).toBe("38 min");
+  });
+
+  it("3 × 6 min avec 2 min récup = 22 min", () => {
+    expect(computeIntervalBlockDuration(3, 6, 2)).toBe("22 min");
+  });
+
+  it("2 × 10 min sans récup entre les blocs = 20 min", () => {
+    expect(computeIntervalBlockDuration(2, 10, 0)).toBe("20 min");
+  });
+
+  it("1 répétition = juste la durée sans récupération", () => {
+    expect(computeIntervalBlockDuration(1, 12, 3)).toBe("12 min");
+  });
+});
+
+describe("buildDefaultEffortBlocks (plan-generator.ts) — Bug 4 & 5 fix", () => {
+  const basePaces = {
+    easyPaceZ2: "5:45/km – 6:05/km",
+    marathonPaceZ3: "5:15/km",
+    thresholdPaceZ4: "4:52/km",
+    intervalPaceZ5: "4:28/km",
+    targetRacePace: "5:00/km",
+  };
+
+  it("sortie continue EF → 1 seul bloc (pas de découpage artificiel)", () => {
+    const blocks = buildDefaultEffortBlocks("ENDURANCE FONDAMENTALE", { duration: "45 min" }, false);
+    expect(blocks).toHaveLength(1);
+    expect(blocks[0].type).toBe("interval");
+    expect(blocks[0].durationLabel).toBe("45 min");
+  });
+
+  it("sortie longue → 1 seul bloc", () => {
+    const blocks = buildDefaultEffortBlocks("SORTIE LONGUE", { duration: "1h30" }, false);
+    expect(blocks).toHaveLength(1);
+    expect(blocks[0].title).toBe("Endurance Z2");
+  });
+
+  it("renforcement → 1 seul bloc de type recovery", () => {
+    const blocks = buildDefaultEffortBlocks("RENFORCEMENT & MOBILITÉ", { duration: "35 min" }, false);
+    expect(blocks).toHaveLength(1);
+    expect(blocks[0].type).toBe("recovery");
+  });
+
+  it("séance seuil → 3 blocs avec durée réelle du bloc central", () => {
+    const blocks = buildDefaultEffortBlocks(
+      "SÉANCE QUALITATIVE",
+      { title: "Séance Seuil 4 × 8 min (10 km)", duration: "53 min" },
+      true,
+    );
+    expect(blocks).toHaveLength(3);
+    expect(blocks[0].type).toBe("warmup");
+    expect(blocks[1].type).toBe("threshold");
+    // 4×8 + 3×2 = 38 min
+    expect(blocks[1].durationLabel).toBe("38 min");
+    expect(blocks[2].type).toBe("cooldown");
+  });
+
+  it("séance seuil sans reps dans le titre → défaut 3×8=30 min", () => {
+    const blocks = buildDefaultEffortBlocks("SÉANCE QUALITATIVE", { title: "Séance Seuil" }, true);
+    expect(blocks).toHaveLength(3);
+    // 3×8 + 2×2 = 28 min
+    expect(blocks[1].durationLabel).toBe("28 min");
+  });
+});
+
+describe("normalizeGeneratedWorkout — zones cardiaques (Bug 3 fix)", () => {
+  const slot = {
+    dateKey: "2027-01-10",
+    dayName: "Lun",
+    dayNumber: 10,
+    month: 0,
+    year: 2027,
+    weekNumber: 2,
+    fullDateLabel: "LUNDI 10 JANVIER",
+  };
+  const paces = {
+    easyPaceZ2: "5:45/km – 6:05/km",
+    marathonPaceZ3: "5:15/km",
+    thresholdPaceZ4: "4:52/km",
+    intervalPaceZ5: "4:28/km",
+    targetRacePace: "5:00/km",
+  };
+
+  it("séance qualitative → Zone 4 (pas Zone 3-4)", () => {
+    const w = normalizeGeneratedWorkout(slot, { category: "SÉANCE QUALITATIVE" }, new Set(), paces);
+    expect(w.targetZoneLabel).toBe("Zone 4");
+    expect(w.targetZoneBpm).toContain("163");
+  });
+
+  it("endurance fondamentale → Zone 2 avec 1 bloc", () => {
+    const w = normalizeGeneratedWorkout(slot, { category: "ENDURANCE FONDAMENTALE", duration: "45 min" }, new Set(), paces);
+    expect(w.targetZoneLabel).toBe("Zone 2");
+    expect(w.effortBlocks).toHaveLength(1);
+  });
+
+  it("targetZoneLabel explicite transmis tel quel", () => {
+    const w = normalizeGeneratedWorkout(
+      slot,
+      { category: "SÉANCE QUALITATIVE", targetZoneLabel: "Zone 3" },
+      new Set(),
+      paces,
+    );
+    expect(w.targetZoneLabel).toBe("Zone 3");
+  });
+});
+
+describe("generatePeriodizedMultiWeekFallback — blocs effort (Bug 4 & 5 fix)", () => {
+  // fallback[1] = aucun jour verrouillé → Lun/Mar/Mer/Ven/Sam sont tous actifs
+  it("lundi EF → 1 seul bloc continu", () => {
+    const input = golden.inputs.fallback[1];
+    const { workouts } = generatePeriodizedMultiWeekFallback(
+      input.input,
+      new Set(input.lockedDays),
+      input.paces,
+      input.modelName,
+    );
+    const lundi = workouts.find((w: any) => w.dayName === "Lun" && !w.isRestDay);
+    expect(lundi).toBeDefined();
+    expect(lundi!.effortBlocks).toHaveLength(1);
+  });
+
+  it("samedi sortie longue → 1 seul bloc continu", () => {
+    const input = golden.inputs.fallback[1];
+    const { workouts } = generatePeriodizedMultiWeekFallback(
+      input.input,
+      new Set(input.lockedDays),
+      input.paces,
+      input.modelName,
+    );
+    const sam = workouts.find((w: any) => w.dayName === "Sam" && !w.isRestDay);
+    expect(sam).toBeDefined();
+    expect(sam!.effortBlocks).toHaveLength(1);
+    expect(sam!.effortBlocks[0].title).toBe("Sortie Longue Z2");
+  });
+
+  it("mercredi seuil → 3 blocs avec durée réelle (pas 25 min fixe)", () => {
+    const input = golden.inputs.fallback[1];
+    const { workouts } = generatePeriodizedMultiWeekFallback(
+      input.input,
+      new Set(input.lockedDays),
+      input.paces,
+      input.modelName,
+    );
+    const mer = workouts.find((w: any) => w.dayName === "Mer" && !w.isRestDay);
+    expect(mer).toBeDefined();
+    expect(mer!.effortBlocks).toHaveLength(3);
+    // Le bloc central ne doit pas être "25 min"
+    const mainBlock = mer!.effortBlocks[1];
+    expect(mainBlock.durationLabel).not.toBe("25 min");
+    expect(mainBlock.type).toBe("threshold");
+  });
+
+  it("mercredi seuil → Zone 4 (pas Zone 3-4)", () => {
+    const input = golden.inputs.fallback[1];
+    const { workouts } = generatePeriodizedMultiWeekFallback(
+      input.input,
+      new Set(input.lockedDays),
+      input.paces,
+      input.modelName,
+    );
+    const mer = workouts.find((w: any) => w.dayName === "Mer" && !w.isRestDay);
+    expect(mer).toBeDefined();
+    expect(mer!.targetZoneLabel).toBe("Zone 4");
   });
 });
 

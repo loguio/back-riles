@@ -40,6 +40,31 @@ export class WorkoutsService {
     private readonly llmService: LlmService,
   ) {}
 
+  /**
+   * Vérifie si un dateKey "YYYY-MM-DD" correspond à la date de course stockée
+   * dans `activeGoalRaceDate` (formats : "7 mars 2027", "2027-03-07", "7/03/2027").
+   */
+  private isRaceDateKey(dateKey: string, raceDateStr: string): boolean {
+    const monthsFr: Record<string, number> = {
+      janvier: 0, février: 1, fevrier: 1, mars: 2, avril: 3, mai: 4,
+      juin: 5, juillet: 6, août: 7, aout: 7, septembre: 8,
+      octobre: 9, novembre: 10, décembre: 11, decembre: 11,
+    };
+    let raceKey: string | null = null;
+    const textMatch = raceDateStr.match(/(\d{1,2})\s+([a-zéû]+)\s+(\d{4})/i);
+    const isoMatch = raceDateStr.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    const frMatch = raceDateStr.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+    if (textMatch && monthsFr[textMatch[2].toLowerCase()] !== undefined) {
+      const m = monthsFr[textMatch[2].toLowerCase()];
+      raceKey = `${textMatch[3]}-${String(m + 1).padStart(2, "0")}-${String(parseInt(textMatch[1], 10)).padStart(2, "0")}`;
+    } else if (isoMatch) {
+      raceKey = `${isoMatch[1]}-${String(parseInt(isoMatch[2], 10)).padStart(2, "0")}-${String(parseInt(isoMatch[3], 10)).padStart(2, "0")}`;
+    } else if (frMatch) {
+      raceKey = `${frMatch[3]}-${String(parseInt(frMatch[2], 10)).padStart(2, "0")}-${String(parseInt(frMatch[1], 10)).padStart(2, "0")}`;
+    }
+    return raceKey !== null && raceKey === dateKey;
+  }
+
   public getIsoWeekNumber(d: Date): number {
     const target = new Date(
       Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()),
@@ -445,15 +470,65 @@ export class WorkoutsService {
     },
   ): Promise<GenerateMultiWeekPlanResponseDto> {
     const now = new Date();
+    const todayUTC = new Date(
+      Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()),
+    );
     const startWeek = dto.startWeekNumber ?? this.getIsoWeekNumber(now);
     const year = dto.year ?? now.getFullYear();
-    const weeksToGenerate = Math.max(dto.weeksToGenerate ?? 12, 1);
 
     // S'assurer que l'utilisateur existe et récupérer son contexte complet
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       include: { rules: true, syncTokens: true },
     });
+
+    // Calcul du nombre de semaines calendaires entières jusqu'à la date de course.
+    // Si l'utilisateur a une date de course enregistrée, on l'utilise pour dériver
+    // le nombre exact de semaines (lundi → dimanche) jusqu'au jour J inclus.
+    // Sinon on retombe sur le DTO puis sur le défaut 12.
+    let weeksToGenerate = Math.max(dto.weeksToGenerate ?? 12, 1);
+    const raceDateStr = user?.activeGoalRaceDate || "";
+    if (raceDateStr) {
+      // Accepte "7 mars 2027", "2027-03-07", "7/03/2027"
+      const monthsFr: Record<string, number> = {
+        janvier: 0, février: 1, fevrier: 1, mars: 2, avril: 3, mai: 4,
+        juin: 5, juillet: 6, août: 7, aout: 7, septembre: 8,
+        octobre: 9, novembre: 10, décembre: 11, decembre: 11,
+      };
+      let raceDate: Date | null = null;
+      const textMatch = raceDateStr.match(/(\d{1,2})\s+([a-zéû]+)\s+(\d{4})/i);
+      const isoMatch = raceDateStr.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+      const frMatch = raceDateStr.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+      if (textMatch && monthsFr[textMatch[2].toLowerCase()] !== undefined) {
+        raceDate = new Date(
+          Date.UTC(parseInt(textMatch[3], 10), monthsFr[textMatch[2].toLowerCase()], parseInt(textMatch[1], 10)),
+        );
+      } else if (isoMatch) {
+        raceDate = new Date(
+          Date.UTC(parseInt(isoMatch[1], 10), parseInt(isoMatch[2], 10) - 1, parseInt(isoMatch[3], 10)),
+        );
+      } else if (frMatch) {
+        raceDate = new Date(
+          Date.UTC(parseInt(frMatch[3], 10), parseInt(frMatch[2], 10) - 1, parseInt(frMatch[1], 10)),
+        );
+      }
+      if (raceDate && !isNaN(raceDate.getTime()) && raceDate > todayUTC) {
+        // Nombre de semaines ISO complètes de aujourd'hui au dimanche de la semaine de la course
+        const raceDow = raceDate.getUTCDay() || 7; // 1=lun … 7=dim
+        // Fin de la semaine de la course (dimanche)
+        const raceSunday = new Date(
+          raceDate.getTime() + (7 - raceDow) * 24 * 3600 * 1000,
+        );
+        // Début de la semaine courante (lundi)
+        const todayDow = todayUTC.getUTCDay() || 7;
+        const thisMonday = new Date(
+          todayUTC.getTime() - (todayDow - 1) * 24 * 3600 * 1000,
+        );
+        const diffMs = raceSunday.getTime() - thisMonday.getTime();
+        const diffWeeks = Math.ceil(diffMs / (7 * 24 * 3600 * 1000));
+        weeksToGenerate = Math.max(1, diffWeeks);
+      }
+    }
 
     // Récupération des séances réalisées sur les 6 derniers mois (jusqu'à 80 séances Strava/Garmin)
     const recentDoneWorkouts = await this.prisma.workout.findMany({
@@ -502,7 +577,10 @@ export class WorkoutsService {
       sixMonthsSummary,
     });
 
-    // Construction des créneaux calendaires pour les N semaines demandées
+    // Construction des créneaux calendaires pour les N semaines demandées.
+    // On part du LUNDI de la semaine courante pour conserver la structure 7 jours/semaine
+    // dans le générateur (index de semaine cohérent), mais on marque les jours déjà passés
+    // comme "skip" : ils ne sont pas re-générés si une séance DONE existe déjà.
     const baseMonday = this.getMondayOfWeek(year, startWeek);
     const dayNamesShort = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
     const dayNamesFull = [
@@ -560,6 +638,24 @@ export class WorkoutsService {
           weekNumber,
           fullDateLabel: `${dayNamesFull[dow]} ${dd} ${monthNamesFull[mm]}`,
         });
+      }
+    }
+
+    // Ajoute le jour de la course comme séance finale dans les créneaux si la date
+    // de course tombe après la fin du plan généré (cas où le plan se termine avant le jour J).
+    const raceDateStr2 = user?.activeGoalRaceDate || "";
+    if (raceDateStr2 && calendarDays.length > 0) {
+      const lastKey = calendarDays[calendarDays.length - 1].dateKey;
+      // Cherche le dateKey de la course dans les créneaux existants
+      const raceInSlots = calendarDays.some((c) =>
+        this.isRaceDateKey(c.dateKey, raceDateStr2),
+      );
+      if (!raceInSlots) {
+        // La course n'est pas encore dans les créneaux — c'est normal si le plan
+        // couvre exactement jusqu'à la semaine de la course. On ne dépasse pas
+        // le dernier dimanche calculé, car weeksToGenerate l'inclut déjà.
+        // (Rien à faire : le calcul weeksToGenerate l'a incluse.)
+        void lastKey; // suprime le warning TS
       }
     }
 
@@ -1021,20 +1117,32 @@ export class WorkoutsService {
       if (w.dateKey > entry.lastDateKey) entry.lastDateKey = w.dateKey;
 
       const isRunning = !w.sportType || w.sportType === "running";
+      const isDone = w.status === WorkoutStatus.DONE;
       if (w.isRestDay) {
         entry.restDays += 1;
       } else {
         entry.plannedRunningSessions += 1;
-        if (isRunning && w.distance) {
-          const distNum =
-            parseFloat(w.distance.replace(",", ".").replace(/[^0-9.]/g, "")) ||
-            0;
-          entry.plannedKm += distNum;
+        if (isRunning) {
+          if (isDone) {
+            // Session réalisée : on comptabilise la vraie distance (actualDistanceKm)
+            // dans plannedKm pour représenter le volume réel de la semaine
+            const actualDist = w.actualDistanceKm ?? 0;
+            const distNum = actualDist > 0
+              ? actualDist
+              : parseFloat((w.distance || "0").replace(",", ".").replace(/[^0-9.]/g, "")) || 0;
+            entry.plannedKm += distNum;
+          } else if (w.distance) {
+            // Session planifiée (pas encore réalisée) : distance planifiée
+            const distNum =
+              parseFloat(w.distance.replace(",", ".").replace(/[^0-9.]/g, "")) ||
+              0;
+            entry.plannedKm += distNum;
+          }
         }
         entry.keySessions.push(`${w.dayName} : ${w.title} (${w.distance})`);
       }
 
-      if (w.status === WorkoutStatus.DONE && !w.isCommute) {
+      if (isDone && !w.isCommute) {
         entry.completedSessions += 1;
         if (isRunning && w.actualDistanceKm) {
           entry.completedKm += w.actualDistanceKm;
@@ -1071,6 +1179,100 @@ export class WorkoutsService {
         actualPace: w.actualPace ?? undefined,
         actualAvgHeartRate: w.actualAvgHeartRate ?? undefined,
       });
+    }
+
+    // Injecte un événement "Jour de course" synthétique dans la semaine de la course
+    // si la date de course est connue et n'est pas déjà couverte par un workout planifié.
+    const raceDateStr = user?.activeGoalRaceDate || "";
+    if (raceDateStr) {
+      const monthsFrRm: Record<string, number> = {
+        janvier: 0, février: 1, fevrier: 1, mars: 2, avril: 3, mai: 4,
+        juin: 5, juillet: 6, août: 7, aout: 7, septembre: 8,
+        octobre: 9, novembre: 10, décembre: 11, decembre: 11,
+      };
+      let raceDateObj: Date | null = null;
+      const textMatchRm = raceDateStr.match(/(\d{1,2})\s+([a-zéû]+)\s+(\d{4})/i);
+      const isoMatchRm = raceDateStr.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+      const frMatchRm = raceDateStr.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+      if (textMatchRm && monthsFrRm[textMatchRm[2].toLowerCase()] !== undefined) {
+        raceDateObj = new Date(Date.UTC(
+          parseInt(textMatchRm[3], 10),
+          monthsFrRm[textMatchRm[2].toLowerCase()],
+          parseInt(textMatchRm[1], 10),
+        ));
+      } else if (isoMatchRm) {
+        raceDateObj = new Date(Date.UTC(parseInt(isoMatchRm[1], 10), parseInt(isoMatchRm[2], 10) - 1, parseInt(isoMatchRm[3], 10)));
+      } else if (frMatchRm) {
+        raceDateObj = new Date(Date.UTC(parseInt(frMatchRm[3], 10), parseInt(frMatchRm[2], 10) - 1, parseInt(frMatchRm[1], 10)));
+      }
+
+      if (raceDateObj && !isNaN(raceDateObj.getTime())) {
+        const raceYYYY = raceDateObj.getUTCFullYear();
+        const raceMM = raceDateObj.getUTCMonth();
+        const raceDD = raceDateObj.getUTCDate();
+        const raceDow = raceDateObj.getUTCDay(); // 0=dim
+        const raceDateKey = `${raceYYYY}-${String(raceMM + 1).padStart(2, "0")}-${String(raceDD).padStart(2, "0")}`;
+        const raceWeekNum = this.getIsoWeekNumber(raceDateObj);
+        const raceWeekKey = `${raceYYYY}-W${String(raceWeekNum).padStart(2, "0")}`;
+        const dayNamesShortRm = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
+
+        // Vérifie si ce dateKey existe déjà dans les sessions de byWeek
+        const existingEntry = byWeek.get(raceWeekKey);
+        const alreadyHasRaceDay =
+          existingEntry?.sessions.some((s) => s.dateKey === raceDateKey) ?? false;
+
+        if (!alreadyHasRaceDay) {
+          // Crée ou enrichit la semaine de la course
+          if (!existingEntry) {
+            // Calcule le lundi et le dimanche de la semaine de course
+            const raceDowMon = raceDow === 0 ? 7 : raceDow; // 1=lun…7=dim
+            const raceMonday = new Date(raceDateObj.getTime() - (raceDowMon - 1) * 24 * 3600 * 1000);
+            const raceSunday = new Date(raceMonday.getTime() + 6 * 24 * 3600 * 1000);
+            const raceMondayKey = raceMonday.toISOString().split("T")[0];
+            const raceSundayKey = raceSunday.toISOString().split("T")[0];
+            byWeek.set(raceWeekKey, {
+              weekKey: raceWeekKey,
+              weekNumber: raceWeekNum,
+              year: raceYYYY,
+              relativeWeek: 0, // sera recalculé
+              firstDateKey: raceMondayKey,
+              lastDateKey: raceSundayKey,
+              dateRangeLabel: "",
+              status: "upcoming",
+              phaseNumber: 4,
+              phaseName: "Phase 4 : Affûtage & Fraîcheur",
+              weekType: "JOUR DE COURSE",
+              isDeload: false,
+              isTaper: true,
+              plannedKm: 0,
+              completedKm: 0,
+              plannedRunningSessions: 1,
+              completedSessions: 0,
+              restDays: 0,
+              keySessions: [`${dayNamesShortRm[raceDow]} : COURSE OBJECTIF`],
+              sessions: [],
+            });
+          }
+          const raceEntry = byWeek.get(raceWeekKey)!;
+          raceEntry.sessions.push({
+            id: `race-${raceDateKey}`,
+            dateKey: raceDateKey,
+            dayName: dayNamesShortRm[raceDow],
+            dayNumber: raceDD,
+            title: `🏁 ${user?.activeGoalTitle || "COURSE OBJECTIF"} — Jour J`,
+            category: "COURSE OBJECTIF",
+            distance: user?.activeGoalTarget || "Course",
+            duration: "—",
+            targetPace: "Allure course",
+            targetZoneLabel: "Zone 4–5",
+            status: raceDateKey <= todayDateKey ? "done" : "upcoming",
+            isRestDay: false,
+          });
+          if (!existingEntry) {
+            raceEntry.plannedKm = 0;
+          }
+        }
+      }
     }
 
     const sortedWeeks = Array.from(byWeek.values()).sort((a, b) =>

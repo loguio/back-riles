@@ -59,13 +59,15 @@ export class LlmService implements OnModuleInit {
   }
 
   onModuleInit() {
-    if (this.apiKey || this.isOmniRouteLocal) {
+    const hasKey = Boolean(this.apiKey && !this.apiKey.startsWith("dummy"));
+    if (hasKey || this.isOmniRouteLocal) {
       this.logger.log(
-        `✅ LlmService initialisé (Endpoint: ${this.baseUrl} | Light: ${this.lightModel} | Pro: ${this.proModel})`,
+        `✅ LlmService initialisé en mode LIVE LLM (Endpoint: ${this.baseUrl} | Light: ${this.lightModel} | Pro: ${this.proModel} | API Key présente: ${hasKey})`,
       );
     } else {
-      this.logger.log(
-        `ℹ️ LlmService initialisé en mode Hybride Déterministe (Ajoutez LLM_API_KEY ou lancez OmniRoute sur :20128 dans .env pour activer l'appel LLM externe).`,
+      const reason = !this.apiKey ? "clé API absente (LLM_API_KEY / GEMINI_API_KEY vide)" : "clé API invalide ou placeholder (dummy)";
+      this.logger.warn(
+        `⚠️ LlmService initialisé en mode FALLBACK Local Déterministe — Raison: ${reason}. (Configurez une clé valide ou OmniRoute sur :20128 pour activer le LLM externe).`,
       );
     }
   }
@@ -2014,6 +2016,10 @@ Réponds UNIQUEMENT avec un objet JSON strictement valide au format suivant :
     };
 
     const textDateMatch = lower.match(/(\d{1,2})\s+([a-zéû]+)\s+(\d{4})/i);
+    // Priorité secondaire : "7 mars" sans année → on déduit l'année la plus proche
+    const textDateNoYearMatch = !textDateMatch
+      ? lower.match(/(\d{1,2})\s+([a-zéûé]+)(?!\s+\d{4})/i)
+      : null;
     const frMatch = lower.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
     const isoMatch = lower.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
 
@@ -2023,6 +2029,30 @@ Réponds UNIQUEMENT avec un objet JSON strictement valide au format suivant :
         monthsFr[textDateMatch[2]],
         parseInt(textDateMatch[1], 10),
       );
+      if (!isNaN(d.getTime()) && d > now) {
+        weeksRemaining = Math.max(
+          1,
+          Math.round((d.getTime() - now.getTime()) / (7 * 24 * 3600 * 1000)),
+        );
+        raceDate = d.toLocaleDateString("fr-FR", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        });
+      }
+    } else if (
+      textDateNoYearMatch &&
+      monthsFr[textDateNoYearMatch[2]?.toLowerCase()] !== undefined
+    ) {
+      // "7 mars" sans année : choisit l'année courante, sinon l'année suivante
+      const mIdx = monthsFr[textDateNoYearMatch[2].toLowerCase()];
+      const dayNum = parseInt(textDateNoYearMatch[1], 10);
+      let yr = now.getFullYear();
+      let d = new Date(yr, mIdx, dayNum);
+      if (d <= now) {
+        yr += 1;
+        d = new Date(yr, mIdx, dayNum);
+      }
       if (!isNaN(d.getTime()) && d > now) {
         weeksRemaining = Math.max(
           1,
@@ -2077,7 +2107,13 @@ Réponds UNIQUEMENT avec un objet JSON strictement valide au format suivant :
           if (mIdx <= now.getMonth()) {
             targetYear += 1;
           }
-          const targetDay = 21; // Marathon ciblé le 3ème dimanche du mois
+          // Cherche un jour explicite avant le nom du mois (ex: "le 7 mars")
+          const dayBeforeMonthMatch = lower.match(
+            new RegExp(`(\\d{1,2})\\s+${mName}`),
+          );
+          const targetDay = dayBeforeMonthMatch
+            ? parseInt(dayBeforeMonthMatch[1], 10)
+            : 21; // défaut : 3ème dimanche si aucun jour précisé
           const d = new Date(targetYear, mIdx, targetDay);
           weeksRemaining = Math.max(
             4,

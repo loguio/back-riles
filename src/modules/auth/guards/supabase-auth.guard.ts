@@ -284,8 +284,12 @@ export class SupabaseAuthGuard implements CanActivate {
     // Création du profil vierge en base PostgreSQL (aucun objectif, règle ou
     // appareil en dur — RILES-014 : statistiques à zéro, pas de LifeRules ni
     // de SyncToken créés à l'inscription).
-    user = await this.prisma.user.create({
-      data: {
+    // Upsert (et non create) pour absorber la race condition lors de requêtes
+    // parallèles à la première connexion : « Unique constraint failed on (id) ».
+    user = await this.prisma.user.upsert({
+      where: { id: supabaseId },
+      update: {},
+      create: {
         id: supabaseId,
         email,
         name: rawName,

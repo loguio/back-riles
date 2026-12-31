@@ -86,7 +86,8 @@ describe("RILES-014 — un utilisateur créé par la garde n'a aucune donnée fa
       user: {
         findFirst: jest.fn(async () => null),
         findUnique: jest.fn(async () => null),
-        create: jest.fn(async ({ data }: any) => ({
+        // upsert remplace create pour absorber la race condition (fix auth-upsert)
+        upsert: jest.fn(async ({ create: data }: any) => ({
           ...data,
           rules: [],
           syncTokens: [],
@@ -117,8 +118,12 @@ describe("RILES-014 — un utilisateur créé par la garde n'a aucune donnée fa
 
     await expect(guard.canActivate(context)).resolves.toBe(true);
 
-    expect(prisma.user.create).toHaveBeenCalledTimes(1);
-    const data = prisma.user.create.mock.calls[0][0].data;
+    // upsert (et non create) absorbe la race condition lors des premières connexions
+    expect(prisma.user.upsert).toHaveBeenCalledTimes(1);
+    const upsertCall = prisma.user.upsert.mock.calls[0][0];
+    const data = upsertCall.create;
+    expect(upsertCall.where).toEqual({ id: "supabase-new-user" });
+    expect(upsertCall.update).toEqual({});
     expect(data).toMatchObject(ZERO_STATE_FIELDS);
 
     // Aucune statistique physiologique n'est même passée : le défaut neutre
@@ -153,8 +158,8 @@ describe("RILES-014 — un utilisateur créé par la garde n'a aucune donnée fa
     expect(prisma.syncToken.upsert).not.toHaveBeenCalled();
     expect(prisma.syncToken.createMany).not.toHaveBeenCalled();
 
-    // Seule écriture du provisioning : la ligne utilisateur elle-même.
-    expect(prisma.user.create).toHaveBeenCalledTimes(1);
+    // Seule écriture du provisioning : l'upsert utilisateur lui-même.
+    expect(prisma.user.upsert).toHaveBeenCalledTimes(1);
   });
 });
 

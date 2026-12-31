@@ -42,7 +42,9 @@ function createHarness(nodeEnv = "development"): {
     user: {
       findUnique: jest.fn().mockResolvedValue(null),
       findFirst: jest.fn().mockResolvedValue(null),
-      create: jest.fn(),
+      // upsert remplace create (fix race condition, RILES-auth-upsert)
+      upsert: jest.fn(),
+      create: jest.fn(), // conservé pour compatibilité des tests existants
     },
   };
 
@@ -92,19 +94,21 @@ describe("SupabaseAuthGuard (RILES-003: no demo/X-User-Id bypass; dev token = de
 
     await expect(guard.canActivate(context)).resolves.toBe(true);
 
-    // Profil vierge provisionné, comme un nouvel utilisateur Supabase.
+    // Profil vierge provisionné via upsert (élimine la race condition parallèle).
     expect(prisma.user.findFirst).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { OR: [{ id: DEV_USER.sub }, { email: DEV_USER.email }] },
       }),
     );
-    expect(prisma.user.create).toHaveBeenCalledWith(
+    expect(prisma.user.upsert).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: expect.objectContaining({
+        where: { id: DEV_USER.sub },
+        create: expect.objectContaining({
           id: DEV_USER.sub,
           email: DEV_USER.email,
           isOnboardingCompleted: false,
         }),
+        update: {},
       }),
     );
     expect(request.supabaseUser.sub).toBe(DEV_USER.sub);
@@ -119,7 +123,7 @@ describe("SupabaseAuthGuard (RILES-003: no demo/X-User-Id bypass; dev token = de
       await expectUnauthorized(guard.canActivate(context));
 
       expect(request.user).toBeUndefined();
-      expect(prisma.user.create).not.toHaveBeenCalled();
+      expect(prisma.user.upsert).not.toHaveBeenCalled();
     },
   );
   it.each(ENVIRONMENTS)(
@@ -134,7 +138,7 @@ describe("SupabaseAuthGuard (RILES-003: no demo/X-User-Id bypass; dev token = de
 
       expect(request.user).toBeUndefined();
       expect(prisma.user.findFirst).not.toHaveBeenCalled();
-      expect(prisma.user.create).not.toHaveBeenCalled();
+      expect(prisma.user.upsert).not.toHaveBeenCalled();
     },
   );
 
@@ -190,7 +194,7 @@ describe("SupabaseAuthGuard (RILES-003: no demo/X-User-Id bypass; dev token = de
 
     await expectUnauthorized(guard.canActivate(context));
 
-    expect(prisma.user.create).not.toHaveBeenCalled();
+    expect(prisma.user.upsert).not.toHaveBeenCalled();
   });
 
   it("still accepts a token signed with the configured secret", async () => {

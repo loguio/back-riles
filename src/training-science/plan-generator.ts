@@ -170,6 +170,100 @@ export function buildDistinctWeekIndex(
   return distinctWeekMap;
 }
 
+/**
+ * Calcule la durée réelle d'un bloc d'intervalles (reps × repMins + récup).
+ * Ex : 4 × 8 min avec 2 min de récup = 4×8 + 3×2 = 38 min.
+ * Retourne la chaîne formatée "XX min".
+ */
+export function computeIntervalBlockDuration(
+  reps: number,
+  repMins: number,
+  recoveryMins = 2,
+): string {
+  const totalMin = reps * repMins + Math.max(0, reps - 1) * recoveryMins;
+  return `${totalMin} min`;
+}
+
+/**
+ * Construit les blocs d'effort par défaut selon la catégorie de séance.
+ *
+ * - Sortie continue (EF, Sortie Longue) → 1 bloc unique cohérent.
+ * - Renforcement / Mobilité → 1 bloc unique.
+ * - Séance qualitative (Seuil, Spécifique, VMA) → 3 blocs (chauf + bloc + retour).
+ *   La durée du bloc central est calculée depuis reps × repMins, pas un 25 min fixe.
+ */
+export function buildDefaultEffortBlocks(
+  category: string,
+  raw: any,
+  isQuality: boolean,
+): Array<{
+  title: string;
+  durationLabel: string;
+  type: "warmup" | "threshold" | "cooldown" | "interval" | "recovery";
+  flexRatio: number;
+}> {
+  const isStrengthOrMobility =
+    category.includes("RENFORCEMENT") || category.includes("MOBILITÉ");
+
+  // Sortie continue (Endurance Fondamentale, Sortie Longue) : un seul bloc
+  if (!isQuality && !isStrengthOrMobility) {
+    const dur = raw?.duration || "45 min";
+    return [
+      {
+        title: "Endurance Z2",
+        durationLabel: dur,
+        type: "interval",
+        flexRatio: 1,
+      },
+    ];
+  }
+
+  // Renforcement / Mobilité : un seul bloc
+  if (isStrengthOrMobility) {
+    const dur = raw?.duration || "35 min";
+    return [
+      {
+        title: "Travail ciblé",
+        durationLabel: dur,
+        type: "recovery",
+        flexRatio: 1,
+      },
+    ];
+  }
+
+  // Séances qualitatives : 3 blocs avec durée réelle du bloc central
+  // Extrait reps & repMins du titre si présents (ex: "4 × 8 min")
+  const title = raw?.title || "";
+  const repMatch = title.match(/(\d+)\s*[×x]\s*(\d+)\s*min/i);
+  const reps = repMatch ? parseInt(repMatch[1], 10) : 3;
+  const repMins = repMatch ? parseInt(repMatch[2], 10) : 8;
+  const blockDuration = computeIntervalBlockDuration(reps, repMins, 2);
+
+  const isSeuil = category.includes("SEUIL") || category.includes("QUALITATIVE");
+  const isVma = category.includes("VMA") || category.includes("INTERVAL");
+
+  return [
+    {
+      title: "Échauffement",
+      durationLabel: "15 min",
+      type: "warmup",
+      flexRatio: 1,
+    },
+    {
+      title: isSeuil ? "Bloc Seuil" : isVma ? "Bloc VMA" : "Bloc Spécifique",
+      durationLabel: blockDuration,
+      type: "threshold",
+      flexRatio: Math.max(1.5, (reps * repMins) / 10),
+    },
+    {
+      title: "Retour au calme",
+      durationLabel: "10 min",
+      type: "cooldown",
+      flexRatio: 0.7,
+    },
+  ];
+}
+
 export function normalizeGeneratedWorkout(
   slot: PlanCalendarSlot,
   raw: any,
@@ -238,44 +332,25 @@ export function normalizeGeneratedWorkout(
     targetPace:
       raw?.targetPace || (isQuality ? paces.thresholdPaceZ4 : easySinglePace),
     targetZoneLabel:
-      raw?.targetZoneLabel || (isQuality ? "Zone 3–4" : "Zone 2"),
+      raw?.targetZoneLabel || (isQuality ? "Zone 4" : "Zone 2"),
     targetZoneBpm:
-      raw?.targetZoneBpm || (isQuality ? "160–172 bpm" : "135–148 bpm"),
+      raw?.targetZoneBpm || (isQuality ? "163–173 bpm" : "135–148 bpm"),
     targetZoneSegments: isQuality
       ? [
-          { color: "#93C5FD", flex: 1.2 },
-          { color: "#FBBF24", flex: 2 },
-          { color: "#FC4C02", flex: 2 },
+          { color: "#93C5FD", flex: 0.8 },   // Z1-Z2 (échauffement)
+          { color: "#FBBF24", flex: 1.5 },   // Z3
+          { color: "#FC4C02", flex: 2.5 },   // Z4 (seuil — dominant)
         ]
       : [
           { color: "#93C5FD", flex: 2 },
           { color: "#34D399", flex: 4 },
           { color: "#FBBF24", flex: 1 },
         ],
-    pinPositionPercent: raw?.pinPositionPercent ?? (isQuality ? 68 : 38),
+    pinPositionPercent: raw?.pinPositionPercent ?? (isQuality ? 72 : 38),
     effortBlocks:
       Array.isArray(raw?.effortBlocks) && raw.effortBlocks.length > 0
         ? raw.effortBlocks
-        : [
-            {
-              title: "Échauffement",
-              durationLabel: "15 min",
-              type: "warmup",
-              flexRatio: 1,
-            },
-            {
-              title: isQuality ? "Bloc Seuil" : "Endurance Z2",
-              durationLabel: "25 min",
-              type: isQuality ? "threshold" : "interval",
-              flexRatio: 2,
-            },
-            {
-              title: "Retour au calme",
-              durationLabel: "5 min",
-              type: "cooldown",
-              flexRatio: 1,
-            },
-          ],
+        : buildDefaultEffortBlocks(category, raw, isQuality),
     tags:
       Array.isArray(raw?.tags) && raw.tags.length > 0
         ? raw.tags
@@ -331,7 +406,7 @@ export function generatePeriodizedMultiWeekFallback(
     }
 
     if (slot.dayName === "Lun") {
-      // Footing Z2 : ~22% du volume hebdo
+      // Footing Z2 : ~22% du volume hebdo — sortie continue, 1 seul bloc
       const distNum = Math.max(4.0, Number((targetKm * 0.22).toFixed(1)));
       const dist = distNum.toFixed(1).replace(".", ",");
       const dur = Math.round(distNum * 5.8);
@@ -350,6 +425,14 @@ export function generatePeriodizedMultiWeekFallback(
           targetZoneLabel: "Zone 2",
           targetZoneBpm: "134–146 bpm",
           pinPositionPercent: 35,
+          effortBlocks: [
+            {
+              title: "Endurance Z2",
+              durationLabel: `${dur} min`,
+              type: "interval" as const,
+              flexRatio: 1,
+            },
+          ],
           tags: [`${dist} km`, `Allure : ${easySinglePace}`, "Zone 2"],
           aiAdjustmentNote: isDeload
             ? "Semaine d'assimilation : footing léger pour régénérer les fibres musculaires."
@@ -391,6 +474,9 @@ export function generatePeriodizedMultiWeekFallback(
       const dist = distNum.toFixed(1).replace(".", ",");
       const reps = isDeload ? 2 : Math.min(4, 2 + Math.floor(weekIndex / 3));
       const repMins = isDeload ? 6 : 8;
+      // Durée totale = échauffement 15 min + bloc (reps×repMins + récup) + retour 10 min
+      const blockDur = reps * repMins + Math.max(0, reps - 1) * 2;
+      const totalDurMin = 15 + blockDur + 10;
       return normalizeGeneratedWorkout(
         slot,
         {
@@ -400,13 +486,33 @@ export function generatePeriodizedMultiWeekFallback(
           title: isDeload
             ? `Rappel Seuil Allégé ${reps} × ${repMins} min (${dist} km)`
             : `Séance Seuil ${reps} × ${repMins} min (${dist} km)`,
-          duration: `${Math.round(distNum * 5.6)} min`,
+          duration: `${totalDurMin} min`,
           distance: `${dist} km`,
           targetPace: paces.thresholdPaceZ4,
-          targetZoneLabel: "Zone 3–4",
-          targetZoneBpm: "160–173 bpm",
-          pinPositionPercent: 68,
-          tags: [`${dist} km`, `Seuil : ${paces.thresholdPaceZ4}`, "Zone 3/4"],
+          targetZoneLabel: "Zone 4",
+          targetZoneBpm: "163–173 bpm",
+          pinPositionPercent: 72,
+          tags: [`${dist} km`, `Seuil : ${paces.thresholdPaceZ4}`, "Zone 4"],
+          effortBlocks: [
+            {
+              title: "Échauffement",
+              durationLabel: "15 min",
+              type: "warmup" as const,
+              flexRatio: 1,
+            },
+            {
+              title: `Bloc Seuil ${reps} × ${repMins} min`,
+              durationLabel: `${blockDur} min`,
+              type: "threshold" as const,
+              flexRatio: Math.max(1.5, blockDur / 10),
+            },
+            {
+              title: "Retour au calme",
+              durationLabel: "10 min",
+              type: "cooldown" as const,
+              flexRatio: 0.7,
+            },
+          ],
           aiAdjustmentNote: isDeload
             ? "Volume et fractions allégés pour assimiler sans accumuler de fatigue."
             : `Séance clé au seuil (${paces.thresholdPaceZ4}) pour repousser l'acidose lactique.`,
@@ -457,12 +563,13 @@ export function generatePeriodizedMultiWeekFallback(
     }
 
     if (slot.dayName === "Sam") {
-      // Sortie Longue Z2 : ~34% du volume hebdo
+      // Sortie Longue Z2 : ~34% du volume hebdo — sortie continue, 1 seul bloc
       const distNum = Math.max(7.0, Number((targetKm * 0.34).toFixed(1)));
       const dist = distNum.toFixed(1).replace(".", ",");
       const mins = Math.round(distNum * 5.9);
       const h = Math.floor(mins / 60);
       const m = mins % 60;
+      const durLabel = h > 0 ? `${h}h${String(m).padStart(2, "0")}` : `${mins} min`;
       return normalizeGeneratedWorkout(
         slot,
         {
@@ -472,13 +579,20 @@ export function generatePeriodizedMultiWeekFallback(
           title: isDeload
             ? `Sortie Longue d'Assimilation (${dist} km)`
             : `Sortie Longue Progressive (${dist} km)`,
-          duration:
-            h > 0 ? `${h}h${String(m).padStart(2, "0")}` : `${mins} min`,
+          duration: durLabel,
           distance: `${dist} km`,
           targetPace: easySinglePace,
           targetZoneLabel: "Zone 2",
           targetZoneBpm: "136–150 bpm",
           pinPositionPercent: 45,
+          effortBlocks: [
+            {
+              title: "Sortie Longue Z2",
+              durationLabel: durLabel,
+              type: "interval" as const,
+              flexRatio: 1,
+            },
+          ],
           tags: [`${dist} km`, `Endurance : ${easySinglePace}`, "Zone 2"],
           aiAdjustmentNote: isDeload
             ? "Volume réduit de ~22 % : assimilation physiologique et surcompensation."
