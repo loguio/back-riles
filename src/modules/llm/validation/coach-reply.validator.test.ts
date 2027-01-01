@@ -6,6 +6,10 @@ import {
   sanitizeSuggestedAction,
   sanitizeWeekWorkoutChanges,
   validateCoachReplyOutput,
+  computeHrZones,
+  isZoneBpmCoherent,
+  validateAndFixZoneBpm,
+  HR_ZONE_DEFINITIONS,
 } from "./coach-reply.validator";
 
 const VALID_WEEK_CHANGES = [
@@ -265,5 +269,167 @@ describe("RILES-011 sanitizeWeekWorkoutChanges — liste blanche des dateKeys", 
     );
     expect(sanitizeWeekWorkoutChanges([], allowed).changes).toHaveLength(0);
     expect(sanitizeWeekWorkoutChanges(null, allowed).changes).toHaveLength(0);
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Validation physiologique des zones cardiaques (RILES-021 / RILES-035)
+// ─────────────────────────────────────────────────────────────────────────────
+
+describe("computeHrZones — calcul des zones depuis le profil athlète", () => {
+  it("calcule 5 zones à partir d'un hrMax explicite", () => {
+    const zones = computeHrZones({ userHrMax: 200 });
+    expect(zones).toHaveLength(5);
+    // Zone 1 : 50–60 % de 200 = 100–120 bpm
+    expect(zones[0].label).toBe("Zone 1");
+    expect(zones[0].low).toBe(100);
+    expect(zones[0].high).toBe(120);
+    // Zone 4 : 80–90 % de 200 = 160–180 bpm
+    expect(zones[3].label).toBe("Zone 4");
+    expect(zones[3].low).toBe(160);
+    expect(zones[3].high).toBe(180);
+    expect(zones[3].bpmString).toBe("160–180 bpm");
+  });
+
+  it("utilise DEFAULT_MAX_HEART_RATE (190) quand aucune source n'est fournie", () => {
+    const zones = computeHrZones({});
+    // Zone 2 : 60–70 % de 190 = 114–133 bpm
+    expect(zones[1].low).toBe(Math.round(190 * 0.60));
+    expect(zones[1].high).toBe(Math.round(190 * 0.70));
+  });
+
+  it("utilise observedMaxHr quand userHrMax est absent", () => {
+    const zones = computeHrZones({ observedMaxHr: 185 });
+    // Zone 4 : 80–90 % de 185 = 148–167 bpm
+    expect(zones[3].low).toBe(Math.round(185 * 0.80));
+    expect(zones[3].high).toBe(Math.round(185 * 0.90));
+  });
+
+  it("utilise la formule Tanaka (208 − 0.7 × age) quand seul age est fourni", () => {
+    // 208 - 0.7 * 30 = 187
+    const zones = computeHrZones({ age: 30 });
+    expect(zones[3].low).toBe(Math.round(187 * 0.80));
+  });
+
+  it("bpmString est bien formaté '150–170 bpm'", () => {
+    const zones = computeHrZones({ userHrMax: 200 });
+    expect(zones[2].bpmString).toMatch(/^\d+–\d+ bpm$/);
+  });
+
+  it("respecte la hiérarchie : userHrMax > observedMaxHr > age > défaut", () => {
+    const zones = computeHrZones({ userHrMax: 200, observedMaxHr: 185, age: 30 });
+    // userHrMax=200 prend le dessus
+    expect(zones[3].low).toBe(Math.round(200 * 0.80));
+  });
+
+  it("couvre l'ensemble des 5 labels définis dans HR_ZONE_DEFINITIONS", () => {
+    const zones = computeHrZones({ userHrMax: 190 });
+    const labels = zones.map((z) => z.label);
+    expect(labels).toEqual(HR_ZONE_DEFINITIONS.map((z) => z.label));
+  });
+});
+
+describe("isZoneBpmCoherent — cohérence plage BPM vs zone physiologique", () => {
+  const zones195 = computeHrZones({ userHrMax: 195 });
+  // Zone 4 à hrMax=195 : 80–90 % = 156–176 bpm
+
+  it("plage cohérente avec Zone 4 à hrMax=195 → true", () => {
+    expect(isZoneBpmCoherent("Zone 4", "163–176 bpm", zones195)).toBe(true);
+  });
+
+  it("plage totalement hors Zone 4 (ex: 120–130 bpm) → false", () => {
+    expect(isZoneBpmCoherent("Zone 4", "120–130 bpm", zones195)).toBe(false);
+  });
+
+  it("plage Zone 2 (110–130 bpm) déclarée comme Zone 4 → false", () => {
+    expect(isZoneBpmCoherent("Zone 4", "110–130 bpm", zones195)).toBe(false);
+  });
+
+  it("format non parseable → true (on ne corrige pas ce qu'on ne peut pas vérifier)", () => {
+    expect(isZoneBpmCoherent("Zone 4", "intense", zones195)).toBe(true);
+  });
+
+  it("zone inconnue (ex: 'Zone 3-4') → true (on laisse passer)", () => {
+    expect(isZoneBpmCoherent("Zone 3-4", "140–155 bpm", zones195)).toBe(true);
+  });
+
+  it("plage Zone 2 cohérente avec Zone 2 déclarée → true", () => {
+    // Zone 2 à hrMax=195 : 60–70 % = 117–137 bpm
+    expect(isZoneBpmCoherent("Zone 2", "120–135 bpm", zones195)).toBe(true);
+  });
+
+  it("tiret simple accepté comme séparateur (163-176 bpm)", () => {
+    expect(isZoneBpmCoherent("Zone 4", "163-176 bpm", zones195)).toBe(true);
+  });
+});
+
+describe("validateAndFixZoneBpm — validation + correction du BPM proposé par le LLM", () => {
+  const hrMaxProfile = { userHrMax: 195 };
+  // Zone 4 à hrMax=195 : 156–176 bpm
+
+  it("plage cohérente → wasCorrected=false, valeur inchangée", () => {
+    const result = validateAndFixZoneBpm("Zone 4", "163–176 bpm", hrMaxProfile);
+    expect(result.wasCorrected).toBe(false);
+    expect(result.targetZoneBpm).toBe("163–176 bpm");
+    expect(result.targetZoneLabel).toBe("Zone 4");
+  });
+
+  it("plage incohérente (120–130 bpm pour Zone 4 à hrMax=195) → wasCorrected=true, corrigé", () => {
+    const result = validateAndFixZoneBpm("Zone 4", "120–130 bpm", hrMaxProfile);
+    expect(result.wasCorrected).toBe(true);
+    // La correction doit être la vraie plage Zone 4 à hrMax=195
+    const zones = computeHrZones(hrMaxProfile);
+    const zone4 = zones.find((z) => z.label === "Zone 4")!;
+    expect(result.targetZoneBpm).toBe(zone4.bpmString);
+    expect(result.warningMessage).toBeDefined();
+    expect(result.warningMessage).toContain("incohérent");
+  });
+
+  it("targetZoneBpm absent → calculé depuis le profil (wasCorrected=true)", () => {
+    const result = validateAndFixZoneBpm("Zone 2", undefined, hrMaxProfile);
+    expect(result.wasCorrected).toBe(true);
+    const zones = computeHrZones(hrMaxProfile);
+    expect(result.targetZoneBpm).toBe(zones.find((z) => z.label === "Zone 2")!.bpmString);
+    expect(result.warningMessage).toContain("absent");
+  });
+
+  it("targetZoneBpm vide → calculé depuis le profil", () => {
+    const result = validateAndFixZoneBpm("Zone 3", "   ", hrMaxProfile);
+    expect(result.wasCorrected).toBe(true);
+    const zones = computeHrZones(hrMaxProfile);
+    expect(result.targetZoneBpm).toBe(zones.find((z) => z.label === "Zone 3")!.bpmString);
+  });
+
+  it("targetZoneLabel absent → retour sans modification", () => {
+    const result = validateAndFixZoneBpm(undefined, "163–176 bpm", hrMaxProfile);
+    expect(result.wasCorrected).toBe(false);
+    expect(result.targetZoneBpm).toBe("163–176 bpm");
+  });
+
+  it("comportement quand userHrMax est absent → délégation à resolveMaxHeartRate (défaut 190)", () => {
+    // Sans hrMax, resolveMaxHeartRate retourne DEFAULT_MAX_HEART_RATE=190
+    const result = validateAndFixZoneBpm("Zone 4", "120–130 bpm", {});
+    expect(result.wasCorrected).toBe(true);
+    // Zone 4 à hrMax=190 : 152–171 bpm
+    const zones = computeHrZones({});
+    expect(result.targetZoneBpm).toBe(zones.find((z) => z.label === "Zone 4")!.bpmString);
+  });
+
+  it("deux utilisateurs avec hrMax différents : Zone 4 corrigée différemment", () => {
+    // hrMax=195 → Zone 4 : 156–176 bpm
+    const r1 = validateAndFixZoneBpm("Zone 4", "120–130 bpm", { userHrMax: 195 });
+    // hrMax=160 → Zone 4 : 128–144 bpm
+    const r2 = validateAndFixZoneBpm("Zone 4", "120–130 bpm", { userHrMax: 160 });
+
+    expect(r1.targetZoneBpm).not.toBe(r2.targetZoneBpm);
+    // Pour hrMax=160, 120–130 recouvre la Zone 4 (128–144) → peut être cohérent
+    // Pour hrMax=195, 120–130 est clairement hors Zone 4 (156–176) → corrigé
+    expect(r1.wasCorrected).toBe(true);
+  });
+
+  it("zone inconnue (ex: 'Zone 3-4') → pas de correction même si BPM douteux", () => {
+    const result = validateAndFixZoneBpm("Zone 3-4", "50–60 bpm", hrMaxProfile);
+    expect(result.wasCorrected).toBe(false);
+    expect(result.targetZoneBpm).toBe("50–60 bpm");
   });
 });

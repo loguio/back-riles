@@ -21,7 +21,9 @@ import { WorkoutStatus } from "@prisma/client";
 import {
   sanitizeSuggestedAction,
   sanitizeWeekWorkoutChanges,
+  validateAndFixZoneBpm,
 } from "../llm/validation/coach-reply.validator";
+import { resolveMaxHeartRate } from "../../training-science/banister";
 
 /**
  * RILES-019 — Snapshot de l'état d'une séance avant proposition, stocké pour
@@ -750,7 +752,40 @@ export class CoachService {
         `dateKey hors semaine de l'athlète ignorés (RILES-011) : ${weekSanitization.droppedDateKeys.join(", ")}`,
       );
     }
-    const validatedWeekChanges = weekSanitization.changes;
+    // ── Validation / recalcul physiologique des zones cardiaques ──────────────
+    // Résolution de la FCmax via la hiérarchie documentée (RILES-021) :
+    // userHrMax (User.hrMax) → observedMaxHr → formule âge → DEFAULT_MAX_HEART_RATE.
+    // Aucune constante codée en dur ici.
+    const hrProfile = {
+      userHrMax: user?.hrMax ?? null,
+      // `observedMaxHr` et `age` sont portés par le profil si disponibles
+      observedMaxHr: null as number | null,
+      age: null as number | null,
+    };
+    const { isEstimated: hrIsEstimated } = resolveMaxHeartRate(hrProfile);
+    if (hrIsEstimated) {
+      this.logger.warn(
+        `[coach] FCmax non renseignée pour user ${userId} — zones cardiaques calculées sur valeur estimée.`,
+      );
+    }
+
+    const validatedWeekChanges = weekSanitization.changes.map((change) => {
+      const zoneResult = validateAndFixZoneBpm(
+        change.targetZoneLabel,
+        change.targetZoneBpm,
+        hrProfile,
+      );
+      if (zoneResult.wasCorrected) {
+        this.logger.warn(
+          `[coach] Zone recalculée (RILES-021) pour ${change.dateKey}: ${zoneResult.warningMessage}`,
+        );
+      }
+      return {
+        ...change,
+        targetZoneLabel: zoneResult.targetZoneLabel,
+        targetZoneBpm: zoneResult.targetZoneBpm,
+      };
+    });
 
     // RILES-019 / RILES-025 — Plus aucune écriture immédiate dans
     // processMessage : les actions validées deviennent une PROPOSITION

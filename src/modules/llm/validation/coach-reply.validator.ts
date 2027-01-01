@@ -18,6 +18,7 @@ import {
   type ValidationError,
 } from "class-validator";
 import type { SafetyStatus } from "../dto/llm.dto";
+import { resolveMaxHeartRate } from "../../../training-science/banister";
 
 /**
  * RILES-011 — Schémas stricts des sorties du modèle.
@@ -258,6 +259,173 @@ class CoachReplySchema {
   @ValidateNested({ each: true })
   @Type(() => WeekWorkoutChangeSchema)
   recalculatedWeekWorkouts?: WeekWorkoutChangeSchema[];
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Validation / recalcul physiologique des zones cardiaques (RILES-035)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Les 5 zones d'entraînement en % de FCmax (bornes basses, bornes hautes).
+ * Modèle 5-zones standard (Coggan / 80/20 running) :
+ *   Z1 Récupération   50–60 %
+ *   Z2 Endurance       60–70 %
+ *   Z3 Tempo           70–80 %
+ *   Z4 Seuil           80–90 %
+ *   Z5 VO2max / Sprint 90–100 %
+ */
+export const HR_ZONE_DEFINITIONS: Array<{
+  label: string;
+  lowPct: number;
+  highPct: number;
+}> = [
+  { label: "Zone 1", lowPct: 0.50, highPct: 0.60 },
+  { label: "Zone 2", lowPct: 0.60, highPct: 0.70 },
+  { label: "Zone 3", lowPct: 0.70, highPct: 0.80 },
+  { label: "Zone 4", lowPct: 0.80, highPct: 0.90 },
+  { label: "Zone 5", lowPct: 0.90, highPct: 1.00 },
+];
+
+/** Plage BPM calculée pour une zone (bornes arrondies). */
+export interface HrZoneRange {
+  label: string;
+  low: number;
+  high: number;
+  /** Chaîne formatée prête à l'affichage, ex. "163–176 bpm". */
+  bpmString: string;
+}
+
+/**
+ * Calcule les 5 zones cardiaques à partir de la FCmax résolue de l'athlète.
+ * Utilise `resolveMaxHeartRate` — jamais de constante codée en dur ici.
+ */
+export function computeHrZones(opts: {
+  userHrMax?: number | null;
+  observedMaxHr?: number | null;
+  age?: number | null;
+}): HrZoneRange[] {
+  const { value: hrMax } = resolveMaxHeartRate(opts);
+  return HR_ZONE_DEFINITIONS.map((z) => {
+    const low = Math.round(hrMax * z.lowPct);
+    const high = Math.round(hrMax * z.highPct);
+    return {
+      label: z.label,
+      low,
+      high,
+      bpmString: `${low}–${high} bpm`,
+    };
+  });
+}
+
+/**
+ * Vérifie si une plage BPM fournie par le LLM est cohérente avec la zone
+ * annoncée pour cet athlète. La cohérence est définie par un chevauchement
+ * d'au moins 50 % avec la plage physiologique attendue.
+ *
+ * @param label   - ex. `"Zone 4"`
+ * @param bpmStr  - ex. `"163–176 bpm"` ou `"163-176 bpm"`
+ * @param zones   - zones calculées via `computeHrZones`
+ * @returns `true` si la plage est cohérente ou non parseable (on ne corrige
+ *          que ce qu'on peut vérifier).
+ */
+export function isZoneBpmCoherent(
+  label: string,
+  bpmStr: string,
+  zones: HrZoneRange[],
+): boolean {
+  const zone = zones.find(
+    (z) => z.label.toLowerCase() === label.trim().toLowerCase(),
+  );
+  if (!zone) return true; // zone inconnue → on laisse passer sans corriger
+
+  // Parse "163–176 bpm" ou "163-176 bpm" ou "163 bpm"
+  const m = bpmStr.match(/(\d{2,3})\s*[–\-]\s*(\d{2,3})/);
+  if (!m) return true; // format non reconnu → on laisse passer
+
+  const providedLow = parseInt(m[1], 10);
+  const providedHigh = parseInt(m[2], 10);
+
+  // Chevauchement [max(pLow,zLow), min(pHigh,zHigh)] / taille de la zone physiologique
+  const overlapLow = Math.max(providedLow, zone.low);
+  const overlapHigh = Math.min(providedHigh, zone.high);
+  const overlap = Math.max(0, overlapHigh - overlapLow);
+  const zoneSize = zone.high - zone.low;
+  if (zoneSize <= 0) return true;
+
+  return overlap / zoneSize >= 0.5;
+}
+
+/**
+ * Résultat de la validation physiologique d'un changement de séance.
+ */
+export interface ZoneValidationResult {
+  targetZoneLabel: string | undefined;
+  targetZoneBpm: string | undefined;
+  /** `true` si `targetZoneBpm` a été recalculé (la valeur du LLM était
+   * incohérente ou absente). `false` si la valeur fournie était correcte. */
+  wasCorrected: boolean;
+  /** Message de warning à logger quand `wasCorrected === true`. */
+  warningMessage?: string;
+}
+
+/**
+ * Valide et, si nécessaire, recalcule `targetZoneLabel` / `targetZoneBpm`
+ * d'un changement de séance proposé par le LLM, à partir du vrai profil
+ * physiologique de l'athlète.
+ *
+ * Règles appliquées (dans l'ordre) :
+ * 1. Si `targetZoneLabel` est absent → rien à valider, on retourne tel quel.
+ * 2. Si `targetZoneBpm` est absent ou vide → on le calcule depuis le profil.
+ * 3. Si `targetZoneBpm` est présent mais incohérent (< 50 % de chevauchement
+ *    avec la zone physiologique) → on le remplace par la vraie plage et on
+ *    logue un warning discret.
+ * 4. Si `targetZoneBpm` est cohérent → on le laisse tel quel.
+ *
+ * @param label     - valeur `targetZoneLabel` proposée par le LLM
+ * @param bpmStr    - valeur `targetZoneBpm` proposée par le LLM (peut être undefined)
+ * @param hrProfile - source FC max de l'athlète (transmise depuis le service)
+ */
+export function validateAndFixZoneBpm(
+  label: string | undefined,
+  bpmStr: string | undefined,
+  hrProfile: { userHrMax?: number | null; observedMaxHr?: number | null; age?: number | null },
+): ZoneValidationResult {
+  if (!label) {
+    return { targetZoneLabel: label, targetZoneBpm: bpmStr, wasCorrected: false };
+  }
+
+  const zones = computeHrZones(hrProfile);
+  const zone = zones.find(
+    (z) => z.label.toLowerCase() === label.trim().toLowerCase(),
+  );
+
+  if (!zone) {
+    // Label non reconnu (ex: "Zone 3-4", valeur libre du LLM) → on laisse passer
+    return { targetZoneLabel: label, targetZoneBpm: bpmStr, wasCorrected: false };
+  }
+
+  // Plage absente → calcul depuis le profil
+  if (!bpmStr || !bpmStr.trim()) {
+    return {
+      targetZoneLabel: label,
+      targetZoneBpm: zone.bpmString,
+      wasCorrected: true,
+      warningMessage: `targetZoneBpm absent pour ${label} → calculé depuis hrMax (${zone.bpmString})`,
+    };
+  }
+
+  // Plage présente mais incohérente → remplacement
+  if (!isZoneBpmCoherent(label, bpmStr, zones)) {
+    return {
+      targetZoneLabel: label,
+      targetZoneBpm: zone.bpmString,
+      wasCorrected: true,
+      warningMessage: `targetZoneBpm incohérent pour ${label} (fourni: "${bpmStr}", profil: "${zone.bpmString}") → corrigé`,
+    };
+  }
+
+  // Tout est cohérent
+  return { targetZoneLabel: label, targetZoneBpm: bpmStr, wasCorrected: false };
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
