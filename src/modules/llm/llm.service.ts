@@ -763,14 +763,96 @@ Réponds UNIQUEMENT avec un objet JSON valide :
     }
 
     // 1. Profil & Forme Banister (Anonymisé)
+
+    // Allure cible de l'objectif (calculée mathématiquement depuis le chrono cible)
+    // RILES-029 — uniquement si distance + temps sont déductibles du champ activeGoalTarget
+    let goalPaceLine = "";
+    {
+      const target = athleteContext.activeGoalTarget || "";
+      // Exemple : "42:30 sur 10 km", "1h45 semi", "3h05 marathon", "2h30:00 (42,195 km)"
+      const distanceAliases: Record<string, number> = {
+        "10km": 10,
+        "10 km": 10,
+        "10k": 10,
+        "semi": 21.0975,
+        "semi-marathon": 21.0975,
+        "semi marathon": 21.0975,
+        "21km": 21.0975,
+        "21 km": 21.0975,
+        "marathon": 42.195,
+        "42km": 42.195,
+        "42 km": 42.195,
+        "42,195 km": 42.195,
+        "42.195 km": 42.195,
+        "5km": 5,
+        "5 km": 5,
+        "5k": 5,
+      };
+      let distKm: number | undefined;
+      for (const [alias, km] of Object.entries(distanceAliases)) {
+        if (target.toLowerCase().includes(alias.toLowerCase())) {
+          distKm = km;
+          break;
+        }
+      }
+      // Extraire le temps : formats hh:mm:ss | h:mm:ss | h:mm | mm:ss | 1h45 | 42:30
+      let totalSec: number | undefined;
+      const timeMatch = target.match(/(\d{1,2})h(\d{2})(?::(\d{2}))?/i);
+      if (timeMatch) {
+        const h = parseInt(timeMatch[1], 10);
+        const m = parseInt(timeMatch[2], 10);
+        const s = timeMatch[3] ? parseInt(timeMatch[3], 10) : 0;
+        totalSec = h * 3600 + m * 60 + s;
+      } else {
+        const colonMatch = target.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+        if (colonMatch) {
+          const a = parseInt(colonMatch[1], 10);
+          const b = parseInt(colonMatch[2], 10);
+          const c = colonMatch[3] ? parseInt(colonMatch[3], 10) : 0;
+          if (colonMatch[3]) {
+            // hh:mm:ss
+            totalSec = a * 3600 + b * 60 + c;
+          } else {
+            // mm:ss ou h:mm selon valeurs
+            totalSec = a > 59 ? a * 60 + b : a * 3600 + b * 60;
+          }
+        }
+      }
+      if (distKm && totalSec && distKm > 0) {
+        const secPerKm = totalSec / distKm;
+        const paceMin = Math.floor(secPerKm / 60);
+        const paceSec = Math.round(secPerKm % 60);
+        goalPaceLine = `\n- Allure objectif (calculée) : ~${paceMin}:${String(paceSec).padStart(2, "0")}/km`;
+      }
+    }
+
+    // Position dans la prépa
+    let prepProgressLine = "";
+    {
+      const wNum = athleteContext.activeWorkout?.weekNumber;
+      if (wNum && weeksRemaining) {
+        prepProgressLine = `\n- Progression prépa : Semaine ${wNum} (reste ~${weeksRemaining} sem.)`;
+      }
+    }
+
+    // Identité coureur (strictement optionnelle, zéro fabrication)
+    const ctx = athleteContext as any;
+    const identityLines: string[] = [];
+    const expLevel = ctx.experienceLevel || ctx.runningExperience;
+    if (expLevel) identityLines.push(`- Expérience : ${expLevel}`);
+    const pastRaces = ctx.completedRacesSummary || ctx.pastRaces;
+    if (pastRaces) identityLines.push(`- Courses passées : ${pastRaces}`);
+    if (ctx.personalRecordsSummary) identityLines.push(`- Records connus : ${ctx.personalRecordsSummary}`);
+    const identityBlock = identityLines.length > 0 ? `\n${identityLines.join("\n")}` : "";
+
     const profileSection = `### 1. PROFIL ATHLÈTE (Anonyme)
 - Date du jour (aujourd'hui) : ${today}
-- Objectif : ${athleteContext.activeGoalTitle || "Objectif Course"} (${athleteContext.activeGoalTarget || "Terminer en forme"})
+- Objectif : ${athleteContext.activeGoalTitle || "Objectif Course"} (${athleteContext.activeGoalTarget || "Terminer en forme"})${goalPaceLine}
 - Calendrier : ${
       weeksRemaining
         ? `Préparation en cours (reste ~${weeksRemaining} semaines)`
         : "Durée de préparation non renseignée (ne jamais inventer de reste-semaines)"
-    }
+    }${prepProgressLine}
 - Échéance : ${athleteContext.activeGoalRaceDate || "Non définie"}
 - Volume habituel : ${
       weeklyKm !== undefined
@@ -781,7 +863,7 @@ Réponds UNIQUEMENT avec un objet JSON valide :
       banisterMeasured
         ? `TSB (Forme) ${athleteContext.tsbForm ?? 0} | ATL (Fatigue) ${athleteContext.atlFatigue ?? 0} | CTL (Fitness) ${athleteContext.ctlFitness ?? 0}`
         : "Non mesurée (aucune séance synchronisée — ne jamais avancer de valeurs TSB/ATL/CTL)"
-    }`;
+    }${identityBlock}`;
 
     // 2. Allures physiologiques
     const pacesSection = `### 2. ALLURES PHYSIOLOGIQUES OBSERVÉES (Calibrées sur sorties réelles & FC)
@@ -789,7 +871,7 @@ Réponds UNIQUEMENT avec un objet JSON valide :
 - Zone 3 (Tempo / Allure spécifique) : ${paces.marathonPaceZ3}
 - Zone 4 (Seuil anaérobie) : ${paces.thresholdPaceZ4}
 - Zone 5 (VMA / Intervalles) : ${paces.intervalPaceZ5}
-- Allure cible course : ${paces.targetRacePace}`;
+- Allure spécifique actuelle estimée : ${paces.targetRacePace}`;
 
     // 3. Règles de vie
     const rulesList =
