@@ -510,7 +510,7 @@ RÈGLES STRICTES :
    - S'il s'agit d'une séance future prévue : explique-lui comment l'aborder (allures cibles, zones cardio, déroulé des blocs d'effort) et son utilité physiologique dans sa semaine et sa prépa globale.
    - S'il s'agit d'une séance passée réalisée : analyse ses vraies métriques réalisées (distance, allure, fréquence cardiaque, dénivelé, charge TSS) en la replaçant dans son contexte de forme et d'objectif.
    - S'il s'agit d'un jour de repos : explique le rôle d'assimilation de cette journée dans sa semaine.
-2. Reformule toujours brièvement l'intention de l'utilisateur dès le début de ta réponse ("reformulatedIntent" et première phrase de "replyText"), sans formules robotiques répétitives.
+2. RÉPONSE DIRECTE & NATURELLE : Réponds directement à l'utilisateur comme un vrai coach humain (ne commence JAMAIS par « Tu me demandes… », « Je comprends que tu… » ou une reformulation mécanique de sa question). Utilise uniquement le champ JSON "reformulatedIntent" pour le résumé interne.
 3. Zéro culpabilisation : valorise toujours l'écoute du corps et le repos quand il est plus rentable qu'une séance forcée.
 4. RÈGLES DE VIE (LIFE RULES) :
    - N'ajoute JAMAIS de règle de vie (type="add_life_rule") pour une simple question, une discussion d'entraînement, ou une adaptation ponctuelle de séance (fatigue du jour, manque de temps, séance allégée ou décalée) !
@@ -538,7 +538,7 @@ ${this.buildConversationHistorySection(conversationHistory)}
 
 Réponds UNIQUEMENT avec un objet JSON valide :
 {
-  "replyText": "string (ta réponse bienveillante en français, 2 à 4 phrases max, centrée en priorité sur la séance ciblée tout en tenant compte du profil global de l'athlète)",
+  "replyText": "string (ta réponse naturelle en français, directe et adaptée à la question : concise et percutante sur une question simple, plus détaillée et pédagogue avec des repères concrets quand la question demande de l'explication ou de la stratégie ; termine par une courte question de relance naturelle uniquement quand c'est pertinent pour faire avancer le coaching)",
   "reformulatedIntent": "string (résumé court de la demande)",
   "safetyStatus": "safe | warning_fatigue | medical_stop | unrealistic_goal",
   "suggestedAction": {
@@ -571,6 +571,8 @@ Réponds UNIQUEMENT avec un objet JSON valide :
           selectedModel,
           systemPrompt,
           userPrompt,
+          8000,
+          0.6,
         );
 
         // RILES-011 — Toute sortie de modèle est validée contre un schéma
@@ -1895,6 +1897,7 @@ Réponds UNIQUEMENT avec un objet JSON strictement valide au format suivant :
     systemPrompt: string,
     userMessage: string,
     timeoutMs = 8000,
+    temperature = 0.3,
   ): Promise<T | null> {
     const url = `${this.baseUrl.replace(/\/+$/, "")}/chat/completions`;
     const headers: Record<string, string> = {
@@ -1915,7 +1918,7 @@ Réponds UNIQUEMENT avec un objet JSON strictement valide au format suivant :
         signal: controller.signal,
         body: JSON.stringify({
           model,
-          temperature: 0.3,
+          temperature,
           response_format: { type: "json_object" },
           messages: [
             { role: "system", content: systemPrompt },
