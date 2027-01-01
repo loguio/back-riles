@@ -632,7 +632,8 @@ export class OnboardingService {
       }
     }
 
-    // 3. Mois en français dans le texte complet, ex: "18 mai 2027", "12 octobre 2026"
+    // 3. Mois en français dans le texte, avec ou sans année.
+    //    Accepte "18 mai 2027", "12 octobre 2026", "7 mars", "1er avril", "21 mars".
     const monthsFr: Record<string, number> = {
       janvier: 0,
       février: 1,
@@ -650,15 +651,26 @@ export class OnboardingService {
       décembre: 11,
       decembre: 11,
     };
+    // Capture : jour (obligatoire, supporte "1er") + mois (obligatoire) + année (optionnelle).
     const textDateMatch = trimmed
       .toLowerCase()
-      .match(/(\d{1,2})\s+([a-zéû]+)\s+(\d{4})/i);
+      .match(/(\d{1,2})(?:er)?\s+([a-zéûô]+)\s*(\d{4})?/i);
     if (textDateMatch && monthsFr[textDateMatch[2]] !== undefined) {
-      const d = new Date(
-        parseInt(textDateMatch[3], 10),
-        monthsFr[textDateMatch[2]],
-        parseInt(textDateMatch[1], 10),
-      );
+      const dayNum = parseInt(textDateMatch[1], 10);
+      const mIdx = monthsFr[textDateMatch[2]];
+      let year: number;
+      if (textDateMatch[3]) {
+        // Année explicitement fournie
+        year = parseInt(textDateMatch[3], 10);
+      } else {
+        // Pas d'année : prendre l'année courante ; si la date est déjà passée, +1 an
+        year = now.getFullYear();
+        const candidate = new Date(year, mIdx, dayNum);
+        if (candidate <= now) {
+          year += 1;
+        }
+      }
+      const d = new Date(year, mIdx, dayNum);
       if (!isNaN(d.getTime()) && d > now) {
         const weeks = Math.max(
           1,
@@ -687,12 +699,13 @@ export class OnboardingService {
       }
     }
 
-    // 5. Mention d'un mois seul, ex: "pour février", "en février", "février"
+    // 5. Mention d'un mois seul SANS jour explicite, ex: "pour février", "en mars", "mars".
+    //    Uniquement atteint si le cas 3 n'a pas matché (pas de chiffre de jour dans la chaîne).
     const lower = trimmed.toLowerCase();
     for (const [mName, mIdx] of Object.entries(monthsFr)) {
       if (lower.includes(mName)) {
         let targetYear = now.getFullYear();
-        // Si le mois demandé est passé ou en cours cette année (ex: février alors qu'on est en octobre), c'est l'année suivante
+        // Si le mois demandé est passé ou en cours cette année → année suivante
         if (mIdx <= now.getMonth()) {
           targetYear += 1;
         }
