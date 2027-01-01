@@ -308,7 +308,7 @@ export function normalizeGeneratedWorkout(
     };
   }
 
-  const easySinglePace = getEasySinglePace(paces);
+  const { pace: easySinglePace } = getEasySinglePace(paces);
   const category = raw?.category || "ENDURANCE FONDAMENTALE";
   const isQuality =
     category.includes("QUALITATIVE") ||
@@ -372,7 +372,7 @@ export function generatePeriodizedMultiWeekFallback(
   paces: TargetPaces,
   modelName: string,
 ): MultiWeekPlanResult {
-  const easySinglePace = getEasySinglePace(paces);
+  const { pace: easySinglePace } = getEasySinglePace(paces);
   const slots: any[] = input.calendarSlots || [];
 
   // Indexation chronologique des semaines uniques (gère l'enjambement d'années)

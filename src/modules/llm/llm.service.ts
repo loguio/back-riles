@@ -1338,7 +1338,7 @@ Réponds UNIQUEMENT avec un objet JSON strictement valide au format suivant :
     paces: TargetPacesDto,
   ): LlmCoachReplyOutput {
     const lowerText = userPrompt.toLowerCase();
-    const easySinglePace = getEasySinglePace(paces);
+    const { pace: easySinglePace } = getEasySinglePace(paces);
 
     // Cas A : L'utilisateur demande à voir ou consulter ses règles de vie actuelles
     if (
@@ -1678,7 +1678,7 @@ Réponds UNIQUEMENT avec un objet JSON strictement valide au format suivant :
       }
     }
     const effectiveIncreasePct = Math.round((factor - 1) * 100);
-    const easySinglePace = getEasySinglePace(paces);
+    const { pace: easySinglePace } = getEasySinglePace(paces);
 
     for (const w of weekWorkouts) {
       if (w.status === "done" || w.status === "DONE" || w.isRestDay) {
@@ -1762,7 +1762,7 @@ Réponds UNIQUEMENT avec un objet JSON strictement valide au format suivant :
       athleteContext.activeWorkout?.dateKey ||
       athleteContext.todayDate ||
       new Date().toISOString().split("T")[0];
-    const easySinglePace = getEasySinglePace(paces);
+    const { pace: easySinglePace } = getEasySinglePace(paces);
     const lockedDays = this.getLockedDayNamesFromRules(
       athleteContext.rules || [],
     );

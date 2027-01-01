@@ -16,7 +16,22 @@ export interface RecentSessionMetric {
 
 /** Subset of the athlete training context read by the pace engine. */
 export interface AthleteTrainingContext {
+  /**
+   * FC max renseignée explicitement par l'utilisateur (source prioritaire 1).
+   * Correspond à `User.hrMax` en base. Préférer cette valeur à toute autre.
+   */
   hrMax?: number;
+  /**
+   * FC max observée sur un effort maximal récent (source prioritaire 2).
+   * Distinct de `hrMax` : peut changer d'une séance à l'autre. N'est pas
+   * utilisé pour le TSS (RILES-021) mais peut calibrer les zones cardiaques.
+   */
+  observedMaxHr?: number;
+  /**
+   * Âge de l'athlète (années). Utilisé uniquement si `hrMax` et
+   * `observedMaxHr` sont absents, via la formule Tanaka (208 − 0.7 × age).
+   */
+  age?: number;
   importedThresholdPaceSecPerKm?: number;
   importedEasyPaceSecPerKm?: number;
   recentSessions?: RecentSessionMetric[];

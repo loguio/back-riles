@@ -14,13 +14,55 @@ import {
 } from "./types";
 
 /**
- * Estimation documentée de la FC max de l'athlète quand `User.hrMax` n'est pas
- * renseigné : 190 bpm correspond à 220 − âge pour un athlète d'une trentaine
- * d'années (méthode standard, voir RILES-021). Ce n'est plus jamais la FC max
- * *observée sur la séance* — celle-ci varie d'une séance à l'autre et rendait
- * le TSS non comparable (RILES-021).
+ * Estimation documentée de la FC max de l'athlète quand aucune source
+ * prioritaire n'est disponible (RILES-021) : 190 bpm ≈ 220 − âge pour un
+ * athlète d'une trentaine d'années (méthode Haskell & Fox, estimation standard).
+ *
+ * Priorité de résolution (voir `resolveMaxHeartRate`) :
+ *   1. `userHrMax`    — valeur renseignée explicitement par l'utilisateur
+ *   2. `observedMaxHr`— FC max mesurée sur un effort maximal récent
+ *   3. formule âge    — Math.round(208 − 0.7 × age) (Tanaka 2001)
+ *   4. cette constante — repli ultime documenté
+ *
+ * @deprecated Utiliser `resolveMaxHeartRate` pour toute logique métier.
  */
-export const DEFAULT_ATHLETE_HRMAX = 190;
+export const DEFAULT_MAX_HEART_RATE = 190;
+
+/**
+ * @deprecated Alias de compatibilité — préférer `DEFAULT_MAX_HEART_RATE`.
+ * Conservé pour éviter des cassures d'import pendant la migration.
+ */
+export const DEFAULT_ATHLETE_HRMAX = DEFAULT_MAX_HEART_RATE;
+
+/**
+ * Résout la FC max de l'athlète selon la hiérarchie physiologique documentée
+ * (RILES-021) :
+ *   1. `userHrMax`     — valeur explicite renseignée par l'utilisateur
+ *   2. `observedMaxHr` — FC max observée sur un effort maximal récent
+ *   3. formule Tanaka  — Math.round(208 − 0.7 × age) si `age` est fourni
+ *   4. `DEFAULT_MAX_HEART_RATE` — repli ultime documenté (estimation)
+ *
+ * Retourne également `isEstimated: true` quand le repli de dernier recours
+ * est utilisé, afin que l'appelant puisse en avertir l'utilisateur.
+ */
+export function resolveMaxHeartRate(opts: {
+  userHrMax?: number | null;
+  observedMaxHr?: number | null;
+  age?: number | null;
+}): { value: number; isEstimated: boolean } {
+  const { userHrMax, observedMaxHr, age } = opts;
+
+  if (userHrMax && userHrMax > 0) {
+    return { value: userHrMax, isEstimated: false };
+  }
+  if (observedMaxHr && observedMaxHr > 0) {
+    return { value: observedMaxHr, isEstimated: false };
+  }
+  if (age && age > 0) {
+    return { value: Math.round(208 - 0.7 * age), isEstimated: true };
+  }
+  return { value: DEFAULT_MAX_HEART_RATE, isEstimated: true };
+}
 
 /** Seuil minimal en dessous duquel un ratio FC/FCmax est plafonné (zombie
  * capteur, données aberrantes). */

@@ -11,6 +11,14 @@ import {
   SessionWorkoutSource,
   TargetPaces,
 } from "./types";
+import { DEFAULT_MAX_HEART_RATE, resolveMaxHeartRate } from "./banister";
+
+/**
+ * Distance par défaut (km) utilisée quand la distance réelle d'une séance
+ * est absente — repli documenté pour ne pas ignorer la séance.
+ * Un warning est loggé à chaque utilisation (voir `extractSessionMetricsFromWorkouts`).
+ */
+export const DEFAULT_FALLBACK_DISTANCE_KM = 8;
 
 /**
  * Calcule les allures d'entraînement UNIQUEMENT à partir des séances récentes
@@ -55,9 +63,19 @@ export function computePacesFromRecentPerformance(
     );
     const sessions = roadSessions.length > 0 ? roadSessions : rawSessions;
 
-    const hrMax =
-      trainingContext?.hrMax ||
-      Math.max(188, ...rawSessions.map((s) => s.maxHeartRate || 0));
+    // Résolution de la FCmax selon la hiérarchie RILES-021 :
+    //   1. hrMax explicite de l'athlète
+    //   2. observedMaxHr (séance spécifique au contexte)
+    //   3. formule âge (Tanaka 2001) si age fourni dans le contexte
+    //   4. DEFAULT_MAX_HEART_RATE (repli documenté)
+    // Note: on n'utilise PLUS Math.max(188, maxObservé_des_séances) — ce pattern
+    // rendait le hrMax dépendant de la séance la plus intense, ce qui rend le
+    // TSS non comparable d'une séance à l'autre (RILES-021).
+    const hrMax = resolveMaxHeartRate({
+      userHrMax: trainingContext?.hrMax,
+      observedMaxHr: trainingContext?.observedMaxHr,
+      age: trainingContext?.age,
+    }).value;
 
     let weightedThresholdSum = 0;
     let totalWeight = 0;
@@ -156,14 +174,25 @@ export function extractSessionMetricsFromWorkouts(
     let distanceKm = w.actualDistanceKm ?? undefined;
     if (!distanceKm && w.distance) {
       const distMatch = w.distance.match(/(\d+(?:[.,]\d+)?)/);
-      distanceKm = distMatch ? parseFloat(distMatch[1].replace(",", ".")) : 8;
+      distanceKm = distMatch
+        ? parseFloat(distMatch[1].replace(",", "."))
+        : DEFAULT_FALLBACK_DISTANCE_KM;
+    }
+    if (!distanceKm) {
+      // Aucune source de distance disponible : on utilise le repli documenté.
+      // Ce cas indique que ni `actualDistanceKm` ni `distance` n'ont été
+      // fournis — l'appelant devrait enrichir les données de la séance.
+      console.warn(
+        `[paces] extractSessionMetricsFromWorkouts: distance absente pour une séance (actualPace=${w.actualPace ?? w.targetPace}), repli sur ${DEFAULT_FALLBACK_DISTANCE_KM} km.`,
+      );
+      distanceKm = DEFAULT_FALLBACK_DISTANCE_KM;
     }
 
     metrics.push({
       avgPaceSecPerKm,
       avgHeartRate,
       maxHeartRate: w.actualMaxHeartRate ?? undefined,
-      distanceKm: distanceKm || 8,
+      distanceKm,
     });
   }
 
@@ -171,9 +200,34 @@ export function extractSessionMetricsFromWorkouts(
 }
 
 /**
- * Allure Z2 "single value" used everywhere a single pace is needed
- * (first value of the Z2 range, fallback 5:45/km).
+ * Allure Z2 "single value" utilisée partout où une allure unique est requise.
+ *
+ * Retourne le premier élément de la plage Z2 (ex. "5:45/km" depuis
+ * "5:45/km – 6:05/km"). Si la plage est vide (calibrationSource =
+ * "default_baseline") l'allure est marquée `isEstimated: true` pour que
+ * l'UI puisse avertir l'utilisateur qu'aucune séance réelle n'a encore
+ * été synchronisée.
+ *
+ * Ne génère PLUS de chaîne inventée silencieusement : si `easyPaceZ2` est
+ * vide/manquant, retourne l'allure par défaut de la ligne de base avec le
+ * flag `isEstimated`.
  */
-export function getEasySinglePace(paces: TargetPaces): string {
-  return paces.easyPaceZ2.split("–")[0]?.trim() || "5:45/km";
+export function getEasySinglePace(paces: TargetPaces): {
+  pace: string;
+  isEstimated: boolean;
+} {
+  const raw = paces.easyPaceZ2.split("–")[0]?.trim();
+  if (raw) {
+    // isEstimated = true uniquement quand la source est le repli par défaut
+    const isEstimated = paces.calibrationSource === "default_baseline";
+    return { pace: raw, isEstimated };
+  }
+
+  // easyPaceZ2 est vide : repli sur la valeur documentée de la ligne de base.
+  // On retourne explicitement isEstimated pour que l'appelant puisse en
+  // avertir l'utilisateur (RILES-021 — pas de fallback silencieux).
+  console.warn(
+    "[paces] getEasySinglePace: easyPaceZ2 vide, repli sur valeur par défaut (aucune séance synchronisée).",
+  );
+  return { pace: "5:45/km", isEstimated: true };
 }

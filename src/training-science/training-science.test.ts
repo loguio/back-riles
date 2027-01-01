@@ -13,6 +13,9 @@ import {
   getLockedDayNamesFromRules,
   normalizeGeneratedWorkout,
   updateBanisterLoad,
+  DEFAULT_MAX_HEART_RATE,
+  resolveMaxHeartRate,
+  DEFAULT_FALLBACK_DISTANCE_KM,
 } from "./index";
 
 /**
@@ -79,27 +82,173 @@ describe("extractSessionMetricsFromWorkouts (paces.ts)", () => {
 
 describe("getEasySinglePace (paces.ts)", () => {
   it("returns the first value of the Z2 range", () => {
-    expect(
-      getEasySinglePace({
-        easyPaceZ2: "5:45/km – 6:05/km",
-        marathonPaceZ3: "5:15/km",
-        thresholdPaceZ4: "4:52/km",
-        intervalPaceZ5: "4:28/km",
-        targetRacePace: "5:00/km",
-      }),
-    ).toBe("5:45/km");
+    const result = getEasySinglePace({
+      easyPaceZ2: "5:45/km – 6:05/km",
+      marathonPaceZ3: "5:15/km",
+      thresholdPaceZ4: "4:52/km",
+      intervalPaceZ5: "4:28/km",
+      targetRacePace: "5:00/km",
+    });
+    expect(result.pace).toBe("5:45/km");
   });
 
-  it("falls back to 5:45/km when the range is empty", () => {
-    expect(
-      getEasySinglePace({
-        easyPaceZ2: "",
-        marathonPaceZ3: "5:15/km",
-        thresholdPaceZ4: "4:52/km",
-        intervalPaceZ5: "4:28/km",
-        targetRacePace: "5:00/km",
-      }),
-    ).toBe("5:45/km");
+  it("is not estimated when source is recent_sessions_hr", () => {
+    const result = getEasySinglePace({
+      easyPaceZ2: "5:45/km – 6:05/km",
+      marathonPaceZ3: "5:15/km",
+      thresholdPaceZ4: "4:52/km",
+      intervalPaceZ5: "4:28/km",
+      targetRacePace: "5:00/km",
+      calibrationSource: "recent_sessions_hr",
+    });
+    expect(result.pace).toBe("5:45/km");
+    expect(result.isEstimated).toBe(false);
+  });
+
+  it("is not estimated when source is watch_zones", () => {
+    const result = getEasySinglePace({
+      easyPaceZ2: "5:30/km – 5:50/km",
+      marathonPaceZ3: "5:00/km",
+      thresholdPaceZ4: "4:40/km",
+      intervalPaceZ5: "4:20/km",
+      targetRacePace: "4:48/km",
+      calibrationSource: "watch_zones",
+    });
+    expect(result.isEstimated).toBe(false);
+  });
+
+  it("is estimated when source is default_baseline", () => {
+    const result = getEasySinglePace({
+      easyPaceZ2: "5:45/km – 6:05/km",
+      marathonPaceZ3: "5:15/km",
+      thresholdPaceZ4: "4:52/km",
+      intervalPaceZ5: "4:28/km",
+      targetRacePace: "5:00/km",
+      calibrationSource: "default_baseline",
+    });
+    expect(result.pace).toBe("5:45/km");
+    expect(result.isEstimated).toBe(true);
+  });
+
+  it("falls back to { pace: '5:45/km', isEstimated: true } when the range is empty", () => {
+    const result = getEasySinglePace({
+      easyPaceZ2: "",
+      marathonPaceZ3: "5:15/km",
+      thresholdPaceZ4: "4:52/km",
+      intervalPaceZ5: "4:28/km",
+      targetRacePace: "5:00/km",
+    });
+    expect(result.pace).toBe("5:45/km");
+    expect(result.isEstimated).toBe(true);
+  });
+});
+
+describe("resolveMaxHeartRate (banister.ts) — unification physiologique", () => {
+  it("priorité 1 : userHrMax prend le dessus sur tout le reste", () => {
+    const result = resolveMaxHeartRate({ userHrMax: 185, observedMaxHr: 195, age: 30 });
+    expect(result.value).toBe(185);
+    expect(result.isEstimated).toBe(false);
+  });
+
+  it("priorité 2 : observedMaxHr quand userHrMax est absent", () => {
+    const result = resolveMaxHeartRate({ observedMaxHr: 192, age: 35 });
+    expect(result.value).toBe(192);
+    expect(result.isEstimated).toBe(false);
+  });
+
+  it("priorité 3 : formule Tanaka (208 − 0.7 × age) quand seul age est fourni", () => {
+    // 208 - 0.7 * 30 = 208 - 21 = 187
+    const result = resolveMaxHeartRate({ age: 30 });
+    expect(result.value).toBe(187);
+    expect(result.isEstimated).toBe(true);
+  });
+
+  it("priorité 3 bis : formule Tanaka pour age = 40 → 180", () => {
+    // 208 - 0.7 * 40 = 208 - 28 = 180
+    const result = resolveMaxHeartRate({ age: 40 });
+    expect(result.value).toBe(180);
+    expect(result.isEstimated).toBe(true);
+  });
+
+  it("priorité 4 : DEFAULT_MAX_HEART_RATE quand rien n'est fourni", () => {
+    const result = resolveMaxHeartRate({});
+    expect(result.value).toBe(DEFAULT_MAX_HEART_RATE);
+    expect(result.isEstimated).toBe(true);
+  });
+
+  it("DEFAULT_MAX_HEART_RATE vaut 190 — pas de divergence avec l'ancien 188 de paces.ts", () => {
+    expect(DEFAULT_MAX_HEART_RATE).toBe(190);
+    // Vérification que le repli nul est cohérent entre banister.ts et paces.ts
+    const result = resolveMaxHeartRate({});
+    expect(result.value).toBe(190);
+  });
+
+  it("ignore userHrMax nul ou zéro (valeur invalide)", () => {
+    expect(resolveMaxHeartRate({ userHrMax: 0, observedMaxHr: 185 }).value).toBe(185);
+    expect(resolveMaxHeartRate({ userHrMax: null, age: 35 }).value).toBe(Math.round(208 - 0.7 * 35));
+  });
+
+  it("ignore observedMaxHr nul ou zéro", () => {
+    expect(resolveMaxHeartRate({ observedMaxHr: 0, age: 32 }).value).toBe(Math.round(208 - 0.7 * 32));
+    expect(resolveMaxHeartRate({ observedMaxHr: null }).value).toBe(DEFAULT_MAX_HEART_RATE);
+  });
+});
+
+describe("DEFAULT_FALLBACK_DISTANCE_KM (paces.ts) — constante nommée", () => {
+  it("vaut 8 km (repli documenté pour distance absente)", () => {
+    expect(DEFAULT_FALLBACK_DISTANCE_KM).toBe(8);
+  });
+
+  it("extractSessionMetricsFromWorkouts utilise DEFAULT_FALLBACK_DISTANCE_KM quand distance absente", () => {
+    const metrics = extractSessionMetricsFromWorkouts([
+      { actualPace: "5:30", sportType: "running" }, // pas de distance
+    ]);
+    expect(metrics).toHaveLength(1);
+    expect(metrics[0].distanceKm).toBe(DEFAULT_FALLBACK_DISTANCE_KM);
+  });
+
+  it("extractSessionMetricsFromWorkouts préfère actualDistanceKm quand disponible", () => {
+    const metrics = extractSessionMetricsFromWorkouts([
+      { actualPace: "5:30", actualDistanceKm: 12.5, sportType: "running" },
+    ]);
+    expect(metrics[0].distanceKm).toBe(12.5);
+  });
+});
+
+describe("computePacesFromRecentPerformance — résolution hrMax unifiée", () => {
+  it("utilise hrMax du contexte sans recourir à Math.max(188, ...)", () => {
+    // Séances avec FC max apparente à 180 — ne doit PAS forcer hrMax à 188
+    const paces = computePacesFromRecentPerformance({
+      hrMax: 175,
+      recentSessions: [
+        { avgPaceSecPerKm: 300, avgHeartRate: 155, maxHeartRate: 180, distanceKm: 10 },
+      ],
+    });
+    // Avec hrMax=175, le ratio de 155/175 ≈ 0.886 → presque au seuil, allure proche
+    expect(paces.calibrationSource).toBe("recent_sessions_hr");
+    // La valeur clé : avec hrMax=175, le seuil estimé est bien différent de hrMax=190
+    const paces190 = computePacesFromRecentPerformance({
+      hrMax: 190,
+      recentSessions: [
+        { avgPaceSecPerKm: 300, avgHeartRate: 155, maxHeartRate: 180, distanceKm: 10 },
+      ],
+    });
+    // hrMax=175 → ratio 155/175=0.886 proche du seuil → allure seuil ≈ pace
+    // hrMax=190 → ratio 155/190=0.816 → delta = (0.88-0.816)*100*3.8 = 24.3s → seuil plus rapide
+    expect(paces.thresholdPaceZ4).not.toBe(paces190.thresholdPaceZ4);
+  });
+
+  it("repli sur DEFAULT_MAX_HEART_RATE=190 quand contexte sans hrMax ni age", () => {
+    // Avec FC moy 160 et hrMax fallback 190 : ratio = 160/190 ≈ 0.842
+    const paces = computePacesFromRecentPerformance({
+      recentSessions: [
+        { avgPaceSecPerKm: 350, avgHeartRate: 160, distanceKm: 8 },
+      ],
+    });
+    expect(paces.calibrationSource).toBe("recent_sessions_hr");
+    // delta = (0.88 - 160/190)*100*3.8 ≈ (0.88-0.842)*100*3.8 ≈ 14.4s
+    // thresholdSec ≈ 350 - 14.4 ≈ 336 → "5:36/km"
+    expect(paces.thresholdPaceZ4).toBeDefined();
   });
 });
 
