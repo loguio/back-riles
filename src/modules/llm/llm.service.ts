@@ -594,13 +594,14 @@ Réponds UNIQUEMENT avec un objet JSON valide :
               modelUsed: selectedModel,
             };
           }
-          this.logger.warn(
-            `Sortie du modèle rejetée (RILES-011) — repli sur le moteur hybride local : ${validation.errors.join(" | ")}`,
+          this.logger.error(
+            `[RILES-011] Sortie du modèle rejetée — repli sur moteur hybride local. Erreurs de validation : ${validation.errors.join(" | ")}`,
           );
         }
       } catch (err: any) {
-        this.logger.warn(
-          `Fallback moteur hybride local pour generateCoachReply (${err?.message})`,
+        this.logger.error(
+          `[generateCoachReply] Exception LLM — repli sur moteur hybride local. Cause : ${err?.message ?? String(err)}`,
+          err?.stack,
         );
       }
     }

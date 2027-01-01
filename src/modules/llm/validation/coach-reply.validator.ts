@@ -531,7 +531,20 @@ export function validateCoachReplyOutput(
     };
   }
 
-  const instance = plainToInstance(CoachReplySchema, raw);
+  // RILES-011 fix : le LLM renvoie explicitement `null` pour les champs
+  // optionnels absents (comme demandé dans le prompt system).
+  // `@IsObject()` de class-validator rejette `null` (ce n'est pas un objet),
+  // ce qui faisait échouer la validation et basculait systématiquement sur le
+  // moteur hybride déterministe au lieu de retourner la réponse du LLM.
+  // On normalise ici : tout champ à `null` dans l'objet brut est supprimé
+  // pour qu'il soit traité comme absent (valeur `undefined`) par plainToInstance.
+  const sanitized = Object.fromEntries(
+    Object.entries(raw as Record<string, unknown>).filter(
+      ([, v]) => v !== null,
+    ),
+  );
+
+  const instance = plainToInstance(CoachReplySchema, sanitized);
   const errors = validateSync(instance, STRICT_OPTIONS);
   if (errors.length > 0) {
     return { ok: false, errors: flattenErrors(errors) };

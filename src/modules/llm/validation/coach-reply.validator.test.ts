@@ -131,6 +131,43 @@ describe("RILES-011 validateCoachReplyOutput — schéma strict des sorties mod�
     expect(validateCoachReplyOutput(null).ok).toBe(false);
     expect(validateCoachReplyOutput([{ replyText: "ok" }]).ok).toBe(false);
   });
+
+  // Régression RILES-011 : le LLM renvoie `null` sur les champs optionnels
+  // (comme demandé dans le prompt system : "mets suggestedAction et
+  // recalculatedWeekWorkouts à null si aucune modification du planning n'est
+  // nécessaire"). `@IsObject()` de class-validator rejetait `null`, faisant
+  // systématiquement basculer sur le moteur hybride déterministe au lieu de
+  // retourner la vraie réponse du LIVE LLM.
+  it("accepte suggestedAction: null et recalculatedWeekWorkouts: null renvoyés par le LLM", () => {
+    const result = validateCoachReplyOutput({
+      replyText: "Ta séance du jour est un footing de 45 min en Zone 2.",
+      reformulatedIntent: "Question sur la séance ciblée",
+      safetyStatus: "safe",
+      suggestedAction: null,
+      recalculatedWeekWorkouts: null,
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.replyText).toBe(
+      "Ta séance du jour est un footing de 45 min en Zone 2.",
+    );
+    expect(result.value.suggestedAction).toBeUndefined();
+    expect(result.value.recalculatedWeekWorkouts).toBeUndefined();
+  });
+
+  it("accepte uniquement suggestedAction: null avec recalculatedWeekWorkouts absent", () => {
+    const result = validateCoachReplyOutput({
+      replyText: "Combien de récup ? 90 secondes entre les répétitions.",
+      reformulatedIntent: "Durée de récupération",
+      safetyStatus: "safe",
+      suggestedAction: null,
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.suggestedAction).toBeUndefined();
+  });
 });
 
 describe("RILES-011 parseCoachReplyModelJson — JSON malformé rejeté", () => {
